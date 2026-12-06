@@ -97,6 +97,23 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
             </div>
             <div id="article-body" className="rounded-3xl bg-white ring-1 ring-slate-900/5 px-5 py-8 sm:px-10 sm:py-12">
               <ArticleBody blocks={post.blocks} />
+              {post.sources && post.sources.length > 0 && (
+                <div className="mt-10 rounded-2xl bg-slate-50 p-5 sm:p-6">
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Sources</p>
+                  <ul className="mt-3 space-y-2 text-[15px]">
+                    {post.sources.map((s) => (
+                      <li key={s.url}>
+                        <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[#0a7fb3] underline-offset-4 hover:underline">
+                          {s.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-4 text-[13px] leading-relaxed text-slate-500">
+                    Rules change often. Check the official source, or ask a Studwise counsellor, before you apply.
+                  </p>
+                </div>
+              )}
               <div className="mt-12 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
                 <p className="text-sm text-slate-500">Found this useful? Share it with a friend planning to study abroad.</p>
                 <ShareButtons title={post.title} url={url} />

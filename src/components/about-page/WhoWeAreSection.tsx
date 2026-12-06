@@ -1,6 +1,9 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { CSSProperties } from "react";
-import { destinations, whoWeAre } from "@/data/aboutPage";
+import { whoWeAre } from "@/data/aboutPage";
+import { destinations } from "@/data/destinations";
+import Flag from "@/components/shared/Flag";
 import { directionsUrl, offices } from "@/data/offices";
 import { Eyebrow, Icon, gutter } from "@/components/shared/PageKit";
 import ScrollWords from "@/components/shared/ScrollWords";
@@ -56,11 +59,14 @@ export default function WhoWeAreSection() {
               <p className="text-[11px] uppercase tracking-[0.2em] text-slate-400">Study destinations</p>
               <ul className="mt-3 flex flex-wrap gap-2">
                 {destinations.map((d) => (
-                  <li
-                    key={d}
-                    className="rounded-lg bg-white ring-1 ring-slate-200 px-3 py-1.5 text-sm text-slate-700 transition-colors hover:ring-[#009cd9] hover:text-[#0a7fb3]"
-                  >
-                    {d}
+                  <li key={d.slug}>
+                    <Link
+                      href={`/study-destinations/${d.slug}`}
+                      className="inline-flex items-center gap-2 rounded-lg bg-white ring-1 ring-slate-200 px-3 py-1.5 text-sm text-slate-700 transition-colors hover:ring-[#009cd9] hover:text-[#0a7fb3]"
+                    >
+                      <Flag code={d.code} className="w-5 h-3.5 rounded-[2px]" />
+                      {d.short}
+                    </Link>
                   </li>
                 ))}
               </ul>

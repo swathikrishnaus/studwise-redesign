@@ -6,9 +6,14 @@
    with only <strong>, <em>, <a> and <br> inline. Old studwise.in links in
    the copy point at the new pages. Topics and cover details below are
    editorial additions for this site.
+
+   News & Updates are written for this site in data/blog/news.json, in the
+   same block format; each sets its own topic and cover word and lists the
+   official sources it was checked against.
    ========================================================================== */
 
 import raw from "./blog/posts.json";
+import news from "./blog/news.json";
 import { slugify } from "@/utils/helpers";
 import { TOPIC_COVER } from "./blogShared";
 import type { PostSummary, Topic } from "./blogShared";
@@ -28,7 +33,11 @@ type RawPost = {
   words: number;
   excerpt: string;
   blocks: Block[];
+  /** Where a news update's facts come from, shown under the article */
+  sources?: Source[];
 };
+
+export type Source = { label: string; url: string };
 
 /** What each post sets for its card: a topic, the cover word and, optionally, a
     cover photo. Colours and icon follow the topic. */
@@ -77,13 +86,15 @@ export function headingIds(blocks: Block[]): (string | null)[] {
   });
 }
 
-export const posts: Post[] = (raw as RawPost[])
+type NewsPost = RawPost & { kicker: string };
+
+export const posts: Post[] = [...(raw as RawPost[]), ...(news as NewsPost[])]
   .map((p) => {
     const ids = headingIds(p.blocks);
     const headings: Heading[] = p.blocks.flatMap((b, i) =>
       b.type === "h2" || b.type === "h3" ? [{ id: ids[i]!, text: strip(b.html), level: b.type === "h2" ? 2 : 3 }] : []
     );
-    const meta = META[p.slug];
+    const meta: PostMeta = META[p.slug] ?? { topic: "News & Updates", kicker: (p as NewsPost).kicker };
     return { ...p, ...meta, ...TOPIC_COVER[meta.topic], minutes: Math.max(1, Math.round(p.words / 220)), headings };
   })
   .sort((a, b) => b.date.localeCompare(a.date));

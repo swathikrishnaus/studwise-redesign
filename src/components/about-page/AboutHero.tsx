@@ -47,7 +47,7 @@ export default function AboutHero() {
                     Our story
                   </CloudButton>
                   <Link
-                    href="/team"
+                    href="#our-team"
                     className="inline-flex items-center justify-center gap-2 min-h-12 px-6 rounded-full bg-white ring-1 ring-slate-900/5 text-[15px] text-slate-800 transition-colors hover:ring-[#009cd9] hover:text-[#0a7fb3]"
                   >
                     Meet the team

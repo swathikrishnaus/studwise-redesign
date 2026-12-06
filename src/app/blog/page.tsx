@@ -3,14 +3,18 @@ import HeroHeader from "@/components/hero/HeroHeader";
 import { Eyebrow, gutter } from "@/components/shared/PageKit";
 import BlogIndex from "@/components/blog/BlogIndex";
 import BlogCta from "@/components/blog/BlogCta";
+import LatestUpdates from "@/components/blog/LatestUpdates";
 import { postSummaries } from "@/data/blog";
 
 export const metadata: Metadata = {
   title: "Blog",
   description:
-    "Study abroad guides from Studwise: destinations, student visas, IELTS and admissions, and how to choose the right consultant.",
+    "Study abroad news and guides from Studwise: visa and policy updates, destinations, IELTS and admissions, and how to choose the right consultant.",
   alternates: { canonical: "/blog" },
 };
+
+/* The newest four news posts lead the page; they stay in the article list too */
+const updates = postSummaries.filter((p) => p.topic === "News & Updates").slice(0, 4);
 
 export default function BlogPage() {
   return (
@@ -30,14 +34,20 @@ export default function BlogPage() {
             </div>
             <div className="lg:col-span-4 lg:pb-3">
               <p className="body-lead text-slate-600">
-                Destination guides, visa updates and admissions advice from the Studwise counselling team.
+                The latest study abroad news, destination guides, visa updates and admissions advice from the Studwise counselling team.
               </p>
             </div>
           </div>
         </header>
 
-        <div className="mt-6 sm:mt-8">
-          <BlogIndex posts={postSummaries} />
+        {updates.length > 0 && (
+          <div className="mt-6 sm:mt-8">
+            <LatestUpdates posts={updates} />
+          </div>
+        )}
+
+        <div className={updates.length > 0 ? "mt-14 sm:mt-20" : "mt-6 sm:mt-8"}>
+          <BlogIndex posts={postSummaries} featured={updates.map((p) => p.slug)} />
         </div>
 
         <div className="mt-20 sm:mt-28">

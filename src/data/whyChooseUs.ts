@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Homepage — "Why Choose Us" content
+   About page — "Why Choose Us" content
    ==========================================================================
    Copy mirrors the live studwise.in homepage. The paragraph is split into
    segments so the services it names can be highlighted.

@@ -5,7 +5,7 @@ import WhoWeAreSection from "@/components/about-page/WhoWeAreSection";
 import PurposeSection from "@/components/about-page/PurposeSection";
 import SolutionSection from "@/components/about-page/SolutionSection";
 import AboutTeamSection from "@/components/about-page/AboutTeamSection";
-import WhyStudwiseSection from "@/components/about-page/WhyStudwiseSection";
+import WhyChooseSection from "@/components/why/WhyChooseSection";
 import AboutCtaSection from "@/components/about-page/AboutCtaSection";
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ export default function AboutPage() {
       <PurposeSection />
       <SolutionSection />
       <AboutTeamSection />
-      <WhyStudwiseSection />
+      <WhyChooseSection />
       <AboutCtaSection />
     </RevealRoot>
   );

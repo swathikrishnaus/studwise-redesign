@@ -5,13 +5,14 @@
    bodies (posts.json); the index page only needs these summaries.
    ========================================================================== */
 
-export const TOPICS = ["Destinations", "Visas", "Tests & Admissions", "Guides"] as const;
+export const TOPICS = ["News & Updates", "Destinations", "Visas", "Tests & Admissions", "Guides"] as const;
 export type Topic = (typeof TOPICS)[number];
 
-export type CoverIcon = "globe" | "passport" | "book" | "compass" | "pin";
+export type CoverIcon = "globe" | "passport" | "book" | "compass" | "pin" | "news";
 
 /** Each topic's cover colours and icon, so a post only needs a topic and a cover word */
 export const TOPIC_COVER: Record<Topic, { sky: [string, string]; icon: CoverIcon }> = {
+  "News & Updates": { sky: ["#3f4fb8", "#8a95e8"], icon: "news" },
   Destinations: { sky: ["#1f8a8a", "#6cc4c0"], icon: "globe" },
   Visas: { sky: ["#c9772f", "#f0b46a"], icon: "passport" },
   "Tests & Admissions": { sky: ["#2f7fc4", "#68b4e6"], icon: "book" },

@@ -7,10 +7,10 @@ import { usePathname } from "next/navigation";
 import CloudButton from "@/components/ui/CloudButton";
 import MobileMenu, { MenuToggle } from "@/components/navigation/MobileMenu";
 import { getLenis } from "@/components/layout/SmoothScroll";
-import { aboutMenu, aboutMenuExtras, headerContact, mainNavLinks, serviceMenu } from "@/data/navigation";
+import { headerContact, mainNavLinks, serviceMenu } from "@/data/navigation";
 import type { MegaItem } from "@/data/navigation";
 
-type MenuKey = "services" | "about";
+type MenuKey = "services";
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 const ARROW = "M5 12h14m-6-6 6 6-6 6";
@@ -25,19 +25,12 @@ const pillIdle =
   "bg-white text-slate-800 ring-slate-900/[0.07] shadow-[0_1px_2px_rgba(15,23,42,0.05)] hover:bg-[#e3f4fc] hover:text-[#009cd9] hover:ring-[#009cd9]/20";
 const pillOn = "bg-[#e3f4fc] text-[#009cd9] ring-[#009cd9]/20";
 
-const aboutFeatured = aboutMenu.filter((i) => i.featured);
-const aboutMore = [...aboutMenu.filter((i) => !i.featured && !i.footerOnly), ...aboutMenuExtras];
-
 function ItemIcon({ d, className = "" }: { d: string; className?: string }) {
   return (
     <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d={d} />
     </svg>
   );
-}
-
-function Badge({ children }: { children: string }) {
-  return <span className="rounded-full bg-[#e3f4fc] px-2 py-0.5 text-[10.5px] leading-none tracking-wide text-[#0a7fb3]">{children}</span>;
 }
 
 /** A large card in a mega menu's left column: pastel icon tile, label and
@@ -49,7 +42,7 @@ function FeatureCard({ item, onNavigate, dense = false }: { item: MegaItem; onNa
       href={item.href}
       onClick={(e) => {
         onNavigate();
-        // Already on that page (e.g. "About Studwise" on /about): back to its banner
+        // Already on that page: back to its banner
         if (window.location.pathname === item.href) {
           e.preventDefault();
           const lenis = getLenis();
@@ -63,10 +56,7 @@ function FeatureCard({ item, onNavigate, dense = false }: { item: MegaItem; onNa
         <ItemIcon d={item.icon} className="w-[22px] h-[22px]" />
       </span>
       <span className="flex-1 min-w-0">
-        <span className="flex items-center gap-2 text-[15px] xl:text-[16px] leading-snug tracking-[-0.01em] text-slate-900">
-          {item.label}
-          {item.badge && <Badge>{item.badge}</Badge>}
-        </span>
+        <span className="block text-[15px] xl:text-[16px] leading-snug tracking-[-0.01em] text-slate-900">{item.label}</span>
         <span className={`${dense ? "hidden xl:block" : "block"} mt-0.5 text-[13px] xl:text-[13.5px] leading-snug text-slate-500`}>
           {item.description}
         </span>
@@ -79,29 +69,7 @@ function FeatureCard({ item, onNavigate, dense = false }: { item: MegaItem; onNa
   );
 }
 
-/** A white tile in a mega menu's filled side card: pastel icon tile, label and description */
-function QuickLink({ item, onNavigate }: { item: MegaItem; onNavigate: () => void }) {
-  return (
-    <Link
-      href={item.href}
-      onClick={onNavigate}
-      className="group/item flex items-center gap-3 rounded-xl bg-white p-2.5 xl:p-3 ring-1 ring-[#009cd9]/[0.08] transition-[box-shadow,color] duration-300 hover:ring-[#009cd9]/30 focus-visible:ring-2 focus-visible:ring-[#009cd9] focus-visible:outline-none"
-    >
-      <span className="shrink-0 grid place-items-center w-10 h-10 rounded-lg bg-[#e3f4fc] text-[#009cd9]">
-        <ItemIcon d={item.icon} className="w-5 h-5" />
-      </span>
-      <span className="min-w-0">
-        <span className="flex items-center gap-2 text-[14.5px] leading-snug text-slate-900 transition-colors group-hover/item:text-[#0a7fb3]">
-          {item.label}
-          {item.badge && <Badge>{item.badge}</Badge>}
-        </span>
-        <span className="block mt-0.5 text-[12.5px] leading-snug text-slate-500">{item.description}</span>
-      </span>
-    </Link>
-  );
-}
-
-/** The filled side card that holds a mega menu's quick links and its call to action */
+/** The filled side card that holds a mega menu's call to action */
 const sideCard = "flex flex-col rounded-2xl bg-gradient-to-b from-[#eef8fd] to-[#dcf0fa] p-4 xl:p-5 ring-1 ring-[#009cd9]/10";
 
 const panel =
@@ -363,36 +331,6 @@ export default function HeroHeader() {
               </div>
               </div>
 
-            {/* About */}
-            <div id="mega-about" role="region" aria-label="About Us" data-open={open === "about"} className={panel}>
-              <div className="grid grid-cols-12 gap-8 xl:gap-10">
-                <div className="col-span-6 xl:col-span-5 grid grid-rows-4 gap-3">
-                  {aboutFeatured.map((item) => (
-                    <FeatureCard key={item.label} item={item} onNavigate={close} />
-                  ))}
-                </div>
-
-                <div className={`col-span-6 xl:col-span-7 ${sideCard}`}>
-                  {/* The tiles stretch to fill the height beside the four cards */}
-                  <div className="flex-1 grid grid-cols-2 auto-rows-fr gap-2">
-                    {aboutMore.map((item) => (
-                      <QuickLink key={item.label} item={item} onNavigate={close} />
-                    ))}
-                  </div>
-                  <div className="pt-4">
-                    <div className="mb-4 h-px bg-[#009cd9]/15" aria-hidden="true" />
-                    <div className="flex items-center justify-between gap-5">
-                      <p className="text-[1.35rem] xl:text-[1.6rem] leading-[1.1] tracking-[-0.03em] text-[#0b2a45]">
-                        Guiding students abroad from Manjeri, Malappuram, since 2019.
-                      </p>
-                      <CloudButton href="/about" onClick={close} size="sm" className="mt-0 shrink-0 h-11">
-                        Our story
-                      </CloudButton>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              </div>
           </div>
         </div>
 

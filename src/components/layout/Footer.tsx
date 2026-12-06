@@ -23,7 +23,6 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: "Home", href: "/" },
       { label: "About Us", href: "/about" },
       { label: "Testimonials", href: "/testimonials" },
-      { label: "Our Team", href: "/team" },
       { label: "Blogs", href: "/blog" },
       { label: "Careers", href: "/careers" },
       { label: "Contact Us", href: "/contact" },

@@ -29,7 +29,7 @@ export default function StudyAbroadHero() {
           {/* ==============================================================
               RIGHT COLUMN: Consultation form, stretched to the sky
               panel's height so both columns end level (the stats moved
-              to the Why Choose Us section).
+              to the About page's Why Choose Us section).
               ============================================================== */}
           <div className="lg:col-span-5 xl:col-span-5 2xl:col-span-4 flex flex-col gap-3 sm:gap-4 w-full max-w-md lg:max-w-none mx-auto">
             <div className="flex-1 flex flex-col">
