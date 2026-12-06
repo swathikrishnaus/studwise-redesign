@@ -25,7 +25,7 @@ export default function MeetTeamCta() {
           <p className="mt-1.5 body-text text-slate-600">Get to know the team supporting students throughout their journey.</p>
         </div>
       </div>
-      <CloudButton href="/team" className="self-start md:self-auto shrink-0">
+      <CloudButton href="/about#our-team" className="self-start md:self-auto shrink-0">
         Meet Our Team
       </CloudButton>
     </section>

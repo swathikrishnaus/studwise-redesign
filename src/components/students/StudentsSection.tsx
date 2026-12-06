@@ -3,8 +3,9 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
-import { destinations, reachTotals } from "@/data/globalReach";
-import type { Destination } from "@/data/globalReach";
+import Link from "next/link";
+import { FLAG_FOCUS, reachTotals } from "@/data/globalReach";
+import type { ReachCountry } from "@/data/globalReach";
 import { clamp, easeInOutCubic, easeOutCubic, prefersReducedMotion, smoothstep } from "@/lib/scroll";
 
 const fmt = (n: number) => n.toLocaleString("en-IN");
@@ -19,25 +20,24 @@ function Flag({ code, focus, className = "" }: { code: string; focus?: string; c
 
 // Token size (phones / tablets / desktop)
 const TOKEN = {
-  disc: "w-20 h-20 sm:w-28 sm:h-28 lg:w-44 lg:h-44",
-  name: "text-lg sm:text-2xl lg:text-[2.3rem]",
+  disc: "w-14 h-14 sm:w-20 sm:h-20 lg:w-28 lg:h-28 xl:w-32 xl:h-32",
+  name: "text-[13px] sm:text-lg lg:text-2xl",
 };
 
 /**
- * The destinations as floating flag tokens in two columns either side of
- * the plane's lane, the right column staggered lower. The same layout runs
- * at every size; only the lane and tokens scale down.
+ * The destinations as floating flag tokens either side of the plane's
+ * lane, two staggered columns a side (the right side starts lower). Each
+ * token links to its country guide. The same layout runs at every size;
+ * only the lane and tokens scale down.
  */
-function TokenColumns({ list }: { list: Destination[] }) {
+function TokenColumns({ list }: { list: ReachCountry[] }) {
   return (
-    <div className="grid grid-cols-[1fr_84px_1fr] sm:grid-cols-[1fr_140px_1fr] lg:grid-cols-[1fr_minmax(380px,30vw)_1fr]">
+    <div className="grid grid-cols-[1fr_72px_1fr] sm:grid-cols-[1fr_140px_1fr] lg:grid-cols-[1fr_minmax(340px,26vw)_1fr]">
       {[0, 1].map((side) => (
         <div
           key={side}
-          className={`flex flex-col items-center gap-10 sm:gap-14 lg:gap-16 ${
-            side === 0
-              ? "col-start-1 lg:items-end lg:pr-[3vw]"
-              : "col-start-3 pt-16 sm:pt-20 lg:items-start lg:pl-[3vw] lg:pt-28"
+          className={`grid grid-cols-2 content-start gap-x-2 sm:gap-x-6 lg:gap-x-10 gap-y-8 sm:gap-y-12 lg:gap-y-14 [&>*:nth-child(even)]:mt-10 sm:[&>*:nth-child(even)]:mt-14 lg:[&>*:nth-child(even)]:mt-20 ${
+            side === 0 ? "col-start-1 lg:pr-[2vw]" : "col-start-3 pt-12 sm:pt-16 lg:pt-24 lg:pl-[2vw]"
           }`}
         >
           {list
@@ -47,17 +47,21 @@ function TokenColumns({ list }: { list: Destination[] }) {
               <div
                 key={c.code}
                 data-reveal
-                className="orbit-token flex flex-col items-center text-center"
+                className="orbit-token flex justify-center"
                 style={{ "--float-delay": `${i * -1.3}s` } as CSSProperties}
               >
-                <div className="orbit-token__disc">
-                  <Flag
-                    code={c.code}
-                    focus={c.focus}
-                    className={`${TOKEN.disc} rounded-full ring-4 lg:ring-[6px] ring-white shadow-[0_24px_40px_-18px_rgba(0,80,130,0.45)]`}
-                  />
-                </div>
-                <div className={`mt-3 lg:mt-4 ${TOKEN.name} leading-tight tracking-tight text-slate-900`}>{c.country}</div>
+                <Link href={`/study-destinations/${c.slug}`} className="group flex flex-col items-center text-center focus-visible:outline-none">
+                  <span className="orbit-token__disc block rounded-full group-focus-visible:ring-4 group-focus-visible:ring-[#009cd9]/40">
+                    <Flag
+                      code={c.code}
+                      focus={FLAG_FOCUS[c.code]}
+                      className={`${TOKEN.disc} rounded-full ring-[3px] lg:ring-[6px] ring-white shadow-[0_24px_40px_-18px_rgba(0,80,130,0.45)] transition-transform duration-300 group-hover:scale-105`}
+                    />
+                  </span>
+                  <span className={`mt-2 lg:mt-4 ${TOKEN.name} leading-tight tracking-tight text-slate-900 transition-colors group-hover:text-[#0a7fb3]`}>
+                    {c.name}
+                  </span>
+                </Link>
               </div>
             ))}
         </div>
@@ -66,7 +70,7 @@ function TokenColumns({ list }: { list: Destination[] }) {
   );
 }
 
-export default function StudentsSection() {
+export default function StudentsSection({ countries }: { countries: ReachCountry[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const flyerRef = useRef<HTMLDivElement>(null);
@@ -266,7 +270,7 @@ export default function StudentsSection() {
         />
 
         <div className="relative max-w-[1728px] mx-auto px-3 sm:px-4 lg:px-6 xl:px-7 pt-[8vh] lg:pt-[28vh]">
-          <TokenColumns list={destinations} />
+          <TokenColumns list={countries} />
         </div>
 
         {/* ---------------- Landing panel: scales up, the plane touches down ---------------- */}

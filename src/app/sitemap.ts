@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/constants";
 import { posts } from "@/data/blog";
 import { serviceDetails } from "@/data/serviceDetails";
+import { destinations } from "@/data/destinations";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
@@ -12,7 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/courses",
     "/services",
     "/testimonials",
-    "/team",
     "/careers",
     "/blog",
     "/contact",
@@ -30,6 +30,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...serviceDetails.map((s) => ({
       url: `${SITE_URL}/services/${s.slug}`,
       lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    ...destinations.map((d) => ({
+      url: `${SITE_URL}/study-destinations/${d.slug}`,
+      lastModified: new Date(`${d.checked}T00:00:00`),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

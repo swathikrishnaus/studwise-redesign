@@ -7,7 +7,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CloudButton from "@/components/ui/CloudButton";
 import SocialLinks from "@/components/ui/SocialLinks";
-import { aboutMenu, headerContact, mainNavLinks, mobileTabLinks, serviceMenu } from "@/data/navigation";
+import { headerContact, mainNavLinks, mobileTabLinks, serviceMenu } from "@/data/navigation";
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 const ARROW = "M7 17 17 7m0 0H9m8 0v8";
@@ -93,7 +93,7 @@ export default function MobileMenu({ open, onClose }: { open: boolean; onClose: 
               const mega = "mega" in link ? link.mega : undefined;
               const active = link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
               const isOpen = expanded === link.label;
-              const items = mega === "services" ? serviceMenu.flatMap((g) => g.items) : mega === "about" ? aboutMenu : [];
+              const items = mega === "services" ? serviceMenu.flatMap((g) => g.items) : [];
               const row = (
                 <>
                   <span className="w-7 text-[11px] tabular-nums tracking-[0.12em] text-slate-400">0{i + 1}</span>

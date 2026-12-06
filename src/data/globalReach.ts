@@ -1,33 +1,31 @@
 /* ==========================================================================
    Homepage — "Our Students Across The Globe" and "Universities"
    ==========================================================================
-   The study destinations on Studwise's own flag graphic, in its order;
-   partner university logos are transcribed from the live studwise.in.
+   The study destinations come from data/destinations.ts; partner
+   university logos are transcribed from the live studwise.in.
    The headline figures are the client-provided fact sheet (October 2026):
    confirm before launch.
    ========================================================================== */
 
-export type Destination = {
-  country: string;
+/** One country token in "Our Students Across The Globe": every destination
+    in data/destinations.ts (the client's Country Guidelines PDF), so the
+    homepage and the destination pages always list the same countries */
+export type ReachCountry = {
+  name: string;
   /** ISO 3166 code — matches /public/flags/{code}.svg */
   code: string;
-  /** Crop for the round token, where the flag's emblem sits off-centre */
-  focus?: string;
+  /** The country's guide, /study-destinations/{slug} */
+  slug: string;
 };
 
-export const destinations: Destination[] = [
-  { country: "UK", code: "gb" },
-  { country: "USA", code: "us" },
-  { country: "Ireland", code: "ie" },
-  { country: "Canada", code: "ca" },
-  { country: "France", code: "fr" },
-  { country: "Germany", code: "de" },
-  { country: "Latvia", code: "lv" },
-  { country: "Finland", code: "fi" },
-  { country: "Australia", code: "au" },
-  { country: "Malta", code: "mt", focus: "12% 50%" },
-  { country: "Denmark", code: "dk" },
-];
+/** Crop for the round token, where a flag's emblem sits off-centre */
+export const FLAG_FOCUS: Record<string, string> = {
+  mt: "12% 50%",
+  si: "30% 40%",
+  sk: "30% 50%",
+  my: "25% 30%",
+  sg: "22% 28%",
+};
 
 export const reachTotals = { students: 550, countries: "14+" };
 

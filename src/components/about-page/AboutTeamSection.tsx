@@ -1,21 +1,11 @@
 import Image from "next/image";
-import Link from "next/link";
 import CloudButton from "@/components/ui/CloudButton";
 import { Eyebrow, gutter } from "@/components/shared/PageKit";
 import ScrollWords from "@/components/shared/ScrollWords";
 import { teamGroups, teamSize } from "@/data/team";
 
-const members = teamGroups.flatMap((g) => g.members.map((m) => ({ ...m, group: g.id })));
+const members = teamGroups.flatMap((g) => g.members);
 const FACES = 5;
-const ARROW = "M5 12h14m-6-6 6 6-6 6";
-
-function Arrow({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg className={className} fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={ARROW} />
-    </svg>
-  );
-}
 
 export default function AboutTeamSection() {
   return (
@@ -36,7 +26,7 @@ export default function AboutTeamSection() {
               />
 
               {/* The faces of the team */}
-              <Link href="/team" className="group/faces mt-7 inline-flex items-center gap-3.5">
+              <div className="mt-7 inline-flex items-center gap-3.5">
                 <span className="flex -space-x-2.5 sm:-space-x-3" aria-hidden="true">
                   {members.slice(0, FACES).map((m) => (
                     <Image
@@ -51,17 +41,17 @@ export default function AboutTeamSection() {
                   ))}
                 </span>
                 <span className="text-[13px] sm:text-sm leading-snug whitespace-nowrap text-slate-600">
-                  <span className="block text-slate-900 transition-colors group-hover/faces:text-[#0a7fb3]">One team, behind every student</span>
-                  Say hello to them all
+                  <span className="block text-slate-900">One team, behind every student</span>
+                  Counsellors, coordinators and branch heads
                 </span>
-              </Link>
+              </div>
 
               {/* The section's main action: a large button with its own line of context */}
               <div className="mt-9 flex flex-wrap items-center gap-x-5 gap-y-3">
-                <CloudButton href="/team" size="lg" className="mt-0 shadow-[0_18px_36px_-16px_rgba(0,140,200,0.75)]">
-                  Meet Our Team
+                <CloudButton href="/contact" size="lg" className="mt-0 shadow-[0_18px_36px_-16px_rgba(0,140,200,0.75)]">
+                  Talk to Our Team
                 </CloudButton>
-                <span className="text-sm text-slate-600">Every counsellor, coordinator and branch head</span>
+                <span className="text-sm text-slate-600">Call, WhatsApp or visit a counsellor</span>
               </div>
             </div>
 
@@ -78,11 +68,7 @@ export default function AboutTeamSection() {
                       aria-hidden={copy || undefined}
                       className={`w-56 sm:w-64 lg:w-72 shrink-0 ${copy ? "motion-reduce:hidden" : ""}`}
                     >
-                      <Link
-                        href={`/team#${m.group}`}
-                        tabIndex={copy ? -1 : undefined}
-                        className="group block h-full rounded-2xl bg-white p-2 ring-1 ring-slate-900/5 transition-[box-shadow] duration-300 hover:ring-[#009cd9]/35"
-                      >
+                      <div className="group h-full rounded-2xl bg-white p-2 ring-1 ring-slate-900/5 transition-[box-shadow] duration-300 hover:ring-[#009cd9]/35">
                         <span className="relative block aspect-[10/11] overflow-hidden rounded-xl bg-slate-100">
                           <Image
                             src={m.photo}
@@ -91,18 +77,14 @@ export default function AboutTeamSection() {
                             sizes="(min-width: 1024px) 288px, (min-width: 640px) 256px, 224px"
                             className="object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                           />
-                          <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 h-7 pl-2.5 pr-2 rounded-full bg-white/90 backdrop-blur text-[12px] text-[#0a7fb3] opacity-0 translate-y-1 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
-                            View
-                            <Arrow className="w-3.5 h-3.5" />
-                          </span>
                         </span>
                         <span className="block px-2 pt-4 pb-2">
-                          <span className="block text-base sm:text-lg leading-snug tracking-tight text-slate-900 break-words transition-colors group-hover:text-[#0a7fb3]">
+                          <span className="block text-base sm:text-lg leading-snug tracking-tight text-slate-900 break-words">
                             {m.name}
                           </span>
                           <span className="block mt-0.5 text-sm sm:text-[15px] leading-snug text-slate-500">{m.role}</span>
                         </span>
-                      </Link>
+                      </div>
                     </li>
                   );
                 })}

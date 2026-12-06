@@ -36,7 +36,6 @@ export const centres = [
   { name: "Calicut", note: "Centre" },
 ];
 
-export const destinations = ["UK", "USA", "Canada", "Australia", "Malta", "Singapore", "Dubai", "Malaysia"];
 
 export type Pillar = { title: string; text: string; icon: string };
 
@@ -71,27 +70,6 @@ export const solution = {
   founder: "Mr. P S Mahmood",
   founderRole: "Founder & CEO",
   ctaHref: "https://www.instagram.com/studwise.in/",
-};
-
-export const whyChoose = {
-  text: "With 7+ years of experience in our bag, Studwise represents 150+ universities across the globe. With top-notch and experienced counsellors, Studwise makes sure the journey is a hassle-free ride. Career counseling, appropriate course selection, and TOEFL, IELTS, and EPT support are the foundational events of this ride.",
-  stats: [
-    {
-      value: "24/7",
-      label: "Customer Support",
-      icon: "M4 14v-2a8 8 0 1 1 16 0v2M4 14a2 2 0 0 0 2 2h1v-5H6a2 2 0 0 0-2 2v1Zm16 0a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2v1Zm-3 2v1a3 3 0 0 1-3 3h-2",
-    },
-    {
-      value: "550+",
-      label: "Students Guided",
-      icon: "M9 12l2 2 4-4M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z",
-    },
-    {
-      value: "150+",
-      label: "Universities Represented Worldwide",
-      icon: "M12 14l9-5-9-5-9 5 9 5zm0 0v6m-6.5-9.4V16c0 1.1 2.9 3 6.5 3s6.5-1.9 6.5-3v-5.4",
-    },
-  ],
 };
 
 export const aboutCta = {

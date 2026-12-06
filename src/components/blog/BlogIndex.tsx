@@ -54,7 +54,14 @@ function PostCard({ post }: { post: PostSummary }) {
   );
 }
 
-export default function BlogIndex({ posts }: { posts: PostSummary[] }) {
+export default function BlogIndex({
+  posts,
+  featured = [],
+}: {
+  posts: PostSummary[];
+  /** Slugs already shown above the list (the latest updates), left out of the unfiltered view */
+  featured?: string[];
+}) {
   const [topic, setTopic] = useState<Topic | "All">("All");
   const [query, setQueryState] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -89,8 +96,14 @@ export default function BlogIndex({ posts }: { posts: PostSummary[] }) {
   const q = query.trim().toLowerCase();
   const shown = useMemo(
     () =>
-      posts.filter((p) => (topic === "All" || p.topic === topic) && (!q || q.split(/\s+/).every((w) => p.search.includes(w)))),
-    [posts, topic, q],
+      posts.filter((p) =>
+        q
+          ? (topic === "All" || p.topic === topic) && q.split(/\s+/).every((w) => p.search.includes(w))
+          : topic === "All"
+            ? !featured.includes(p.slug)
+            : p.topic === topic,
+      ),
+    [posts, featured, topic, q],
   );
   const pageCount = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const current = Math.min(page, pageCount);

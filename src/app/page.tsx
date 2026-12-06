@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import StudyAbroadHero from "@/components/hero/StudyAbroadHero";
 import AboutSection from "@/components/about/AboutSection";
 import ServicesSection from "@/components/services/ServicesSection";
-import WhyChooseSection from "@/components/why/WhyChooseSection";
 import StudentsSection from "@/components/students/StudentsSection";
+import { destinations } from "@/data/destinations";
 import UniversitiesSection from "@/components/universities/UniversitiesSection";
 import OfficesSection from "@/components/offices/OfficesSection";
 import HomeTestimonials from "@/components/testimonials/HomeTestimonials";
@@ -22,8 +22,7 @@ export default function HomePage() {
       <StudyAbroadHero />
       <AboutSection />
       <ServicesSection />
-      <WhyChooseSection />
-      <StudentsSection />
+      <StudentsSection countries={destinations.map((d) => ({ name: d.short, code: d.code, slug: d.slug }))} />
       <UniversitiesSection />
       <StudentSpotlight />
       <HomeTestimonials />
