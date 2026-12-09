@@ -1,11 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import { useId, useState } from "react";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
-import { destinationPhrase, destinations, dialCodes, initialData, intakes, studyLevels } from "@/data/consultation";
+import { destinations, dialCodes, initialData, intakes } from "@/data/consultation";
 import type { FormData } from "@/data/consultation";
 import { bookAppointmentHref } from "@/data/whyChooseUs";
-import CloudButton from "@/components/ui/CloudButton";
+import AdvisorSuccess from "./AdvisorSuccess";
 
 /** WhatsApp mark as a stroke icon: the round speech bubble with its tail, and the handset inside */
 const WHATSAPP_STROKE = [
@@ -144,12 +145,16 @@ function DirectButtons({ className = "" }: { className?: string }) {
   );
 }
 
+/** A destination the student already chose (e.g. from its guide page) */
+export type PresetDestination = { value: string; label: string; flag?: string };
+
 export default function AdvisorForm({
   id,
   highlight = false,
   compact = false,
   dialog = false,
   onClose,
+  destination: preset,
 }: {
   id?: string;
   highlight?: boolean;
@@ -158,14 +163,18 @@ export default function AdvisorForm({
   /** Popup layout: compact, with a close button */
   dialog?: boolean;
   onClose?: () => void;
+  /** Fills in the destination and skips asking for it (the student can still change it) */
+  destination?: PresetDestination;
 }) {
   // The brand-blue header band: always on phones, and on every screen when highlighted
   const hl = highlight || dialog;
   const tight = compact || dialog;
-  const [formData, setFormData] = useState(initialData);
+  const [formData, setFormData] = useState(() => ({ ...initialData, destination: preset?.value ?? "" }));
+  const [askDestination, setAskDestination] = useState(!preset);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const phoneId = useId();
+  const nameId = useId();
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -186,7 +195,8 @@ export default function AdvisorForm({
   const digits = formData.phone.replace(/\D/g, "").replace(/^0/, "").length;
   const phoneDone = formData.dial === "+91" ? digits === 10 : digits >= 7 && digits <= 12;
   const dial = dialCodes.find((d) => d.code === formData.dial) ?? dialCodes[0];
-  const answered = [!!formData.destination, !!formData.studyLevel, !!formData.intake, phoneDone];
+  const nameDone = formData.name.trim().length >= 2;
+  const answered = [nameDone, phoneDone, !!formData.destination, !!formData.intake];
   const doneCount = answered.filter(Boolean).length;
 
   const shell = `relative flex-1 min-w-0 h-full flex flex-col rounded-3xl bg-white ring-1 text-slate-900 ${
@@ -210,42 +220,16 @@ export default function AdvisorForm({
 
   if (submitted) {
     return (
-      <div id={id} className={`${shell} items-center justify-center text-center p-8 sm:p-12`}>
-        <span className="relative grid place-items-center w-20 h-20 rounded-full bg-emerald-50">
-          <span
-            className="absolute inset-0 rounded-full bg-emerald-100 animate-ping opacity-40 motion-reduce:animate-none"
-            aria-hidden="true"
-          />
-          <span className="relative grid place-items-center w-12 h-12 rounded-full bg-emerald-500 text-white">
-            <Stroke d={CHECK} className="w-6 h-6" width={2.6} />
-          </span>
-        </span>
-        <h3 className="mt-7 text-[1.9rem] leading-tight tracking-[-0.035em]">You&apos;re all set!</h3>
-        <p className="mt-3 max-w-sm body-text text-slate-500">
-          A Studwise advisor will message you on WhatsApp at{" "}
-          <span className="text-slate-900 tabular-nums">
-            {formData.dial} {formData.phone}
-          </span>{" "}
-          about your {formData.studyLevel} in {destinationPhrase[formData.destination] ?? formData.destination}.
-        </p>
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {onClose && (
-            <CloudButton onClick={onClose} size="sm" className="mt-0 h-11">
-              Done
-            </CloudButton>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              setSubmitted(false);
-              setFormData(initialData);
-            }}
-            className="inline-flex items-center gap-2 h-11 px-5 rounded-full ring-1 ring-slate-200 text-sm text-slate-700 transition-colors hover:ring-[#009cd9] hover:text-[#0a7fb3]"
-          >
-            Submit another request
-          </button>
-        </div>
-      </div>
+      <AdvisorSuccess
+        id={id}
+        className={shell}
+        data={formData}
+        onClose={onClose}
+        onReset={() => {
+          setSubmitted(false);
+          setFormData(initialData);
+        }}
+      />
     );
   }
 
@@ -305,11 +289,13 @@ export default function AdvisorForm({
         </div>
 
         <h3 className={`mt-3 sm:mt-4 text-[1.55rem] sm:text-[2rem] leading-[1.05] tracking-[-0.04em] ${tight ? "" : "lg:mt-5"}`}>
-          Not sure where to study?
+          {preset && !askDestination ? `Planning to study in ${preset.label}?` : "Not sure where to study?"}
         </h3>
         {/* Dropped on phones (and, in the compact layout and the homepage hero, on short desktop screens) to keep the card short */}
         <p className={`mt-2 body-text max-sm:hidden ${tight || hl ? "short:hidden" : ""} ${hl ? "text-white/85" : "text-slate-500 max-lg:text-white/85"}`}>
-          Talk to a Studwise advisor anytime, free and with no obligation.
+          {preset && !askDestination
+            ? "Share a few details and a Studwise advisor will help you plan it, free."
+            : "Talk to a Studwise advisor anytime, free and with no obligation."}
         </p>
       </div>
 
@@ -335,33 +321,31 @@ export default function AdvisorForm({
 
         {/* ---------------- Four quick questions ---------------- */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5 sm:gap-4 short:gap-3">
-          <Question n={1} done={!!formData.destination} title="Where do you want to study?">
-            <div className="flex flex-wrap gap-1.5 xl:gap-1">
-              {destinations.map((d) => (
-                <Option key={d} name="destination" value={d} checked={formData.destination === d} onChange={handleChange} />
-              ))}
+          <Question n={1} done={nameDone} title="What's your name?">
+            <div className={`flex items-center ${fieldHeight} rounded-2xl bg-slate-50 ring-1 ring-inset ring-slate-200 transition-[background-color,box-shadow] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#009cd9]`}>
+              <label htmlFor={nameId} className="sr-only">
+                Your name
+              </label>
+              <input
+                type="text"
+                id={nameId}
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                placeholder="Your full name"
+                required
+                minLength={2}
+                maxLength={60}
+                autoComplete="name"
+                autoCapitalize="words"
+                className="flex-1 min-w-0 h-full pl-4 pr-3 bg-transparent text-base text-slate-900 placeholder:text-slate-400 focus:outline-none"
+                // The field shows the focus ring (focus-within) instead
+                style={{ outline: "none" }}
+              />
             </div>
           </Question>
 
-          <Question n={2} done={!!formData.studyLevel} title="What do you want to study?">
-            {/* Two by two on phones, one row where there is room */}
-            <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 sm:[&>label]:grow">
-              {studyLevels.map((l) => (
-                <Option key={l} name="studyLevel" value={l} checked={formData.studyLevel === l} onChange={handleChange} />
-              ))}
-            </div>
-          </Question>
-
-          <Question n={3} done={!!formData.intake} title="When do you plan to start?">
-            {/* Four answers on one row, so the extra option doesn't add a line */}
-            <div className="grid grid-cols-4 gap-1 sm:gap-1.5">
-              {intakes.map((i) => (
-                <Option key={i} name="intake" value={i} checked={formData.intake === i} onChange={handleChange} />
-              ))}
-            </div>
-          </Question>
-
-          <Question n={4} done={phoneDone} title="How can we reach you?">
+          <Question n={2} done={phoneDone} title="Your WhatsApp number">
             <div
               className={`flex items-center ${fieldHeight} rounded-2xl bg-slate-50 ring-1 ring-inset ring-slate-200 transition-[background-color,box-shadow] focus-within:bg-white focus-within:ring-2 focus-within:ring-[#009cd9]`}
             >
@@ -409,6 +393,48 @@ export default function AdvisorForm({
                 className={`w-5 h-5 mr-4 shrink-0 text-[#25d366] transition-all duration-300 ${phoneDone ? "opacity-100 scale-100" : "opacity-0 scale-50"}`}
                 width={1.8}
               />
+            </div>
+          </Question>
+
+          {askDestination ? (
+          <Question n={3} done={!!formData.destination} title="Where do you want to study?">
+            <div className="flex flex-wrap gap-1.5 xl:gap-1">
+              {destinations.map((d) => (
+                <Option key={d} name="destination" value={d} checked={formData.destination === d} onChange={handleChange} />
+              ))}
+            </div>
+          </Question>
+          ) : (
+            // Already chosen on the page the form was opened from
+            <div className="flex items-center gap-3 h-12 rounded-2xl bg-[#f1f8fd] pl-3 pr-4 ring-1 ring-inset ring-[#009cd9]/15">
+              <span className="text-[11px] tabular-nums tracking-[0.12em] text-slate-400">03</span>
+              {preset?.flag && (
+                <span className="relative w-6 h-6 shrink-0 overflow-hidden rounded-full ring-1 ring-slate-900/10">
+                  <Image src={`/flags/${preset.flag}.svg`} alt="" fill sizes="24px" className="object-cover" />
+                </span>
+              )}
+              <span className="flex-1 min-w-0 truncate text-[15px] text-slate-700">
+                Studying in <span className="text-slate-900">{preset?.label}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setAskDestination(true);
+                  setFormData((prev) => ({ ...prev, destination: "" }));
+                }}
+                className="shrink-0 text-sm text-[#0a7fb3] underline-offset-4 hover:underline"
+              >
+                Change
+              </button>
+            </div>
+          )}
+
+          <Question n={4} done={!!formData.intake} title="When do you plan to start?">
+            {/* Four answers on one row, so the extra option doesn't add a line */}
+            <div className="grid grid-cols-4 gap-1 sm:gap-1.5">
+              {intakes.map((i) => (
+                <Option key={i} name="intake" value={i} checked={formData.intake === i} onChange={handleChange} />
+              ))}
             </div>
           </Question>
 

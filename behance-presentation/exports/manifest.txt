@@ -1,0 +1,36 @@
+1400px/01-Cover.jpg                              1400 × 1050  0.30 MB  q95  Δ0.70  ok
+1400px/02-Opening.jpg                            1400 × 1619  0.40 MB  q95  Δ0.68  ok
+1400px/03-Introduction.jpg                       1400 × 1582  0.33 MB  q95  Δ0.48  ok
+1400px/04-Project-Overview.jpg                   1400 × 1217  0.17 MB  q95  Δ0.29  ok
+1400px/05-Design-Direction-Colour.jpg            1400 × 1039  0.14 MB  q95  Δ0.27  ok
+1400px/06-Design-Direction-Type.jpg              1400 × 1607  0.31 MB  q95  Δ0.58  ok
+1400px/07-Homepage-Experience.jpg                1400 × 3067  0.73 MB  q95  Δ0.54  ok
+1400px/08-Advisory-Form.jpg                      1400 × 1829  0.37 MB  q95  Δ0.58  ok
+1400px/09-Global-Reach.jpg                       1400 × 1402  0.32 MB  q95  Δ0.65  ok
+1400px/10-Study-Destinations.jpg                 1400 × 2087  0.42 MB  q95  Δ0.49  ok
+1400px/11-Country-Guides.jpg                     1400 × 1792  0.37 MB  q95  Δ0.37  ok
+1400px/12-Course-Finder.jpg                      1400 × 2376  0.49 MB  q95  Δ0.41  ok
+1400px/13-News-And-Blog.jpg                      1400 × 1781  0.33 MB  q95  Δ0.35  ok
+1400px/14-Interaction-And-Navigation.jpg         1400 × 2089  0.48 MB  q95  Δ0.48  ok
+1400px/15-Key-UI-Sections.jpg                    1400 × 2072  0.52 MB  q95  Δ0.66  ok
+1400px/16-Responsive-Design.jpg                  1400 × 1734  0.43 MB  q95  Δ0.50  ok
+1400px/17-Final-Showcase.jpg                     1400 × 1160  0.29 MB  q95  Δ0.69  ok
+2800px/01-Cover.jpg                              2800 × 2100  0.76 MB  q95  Δ0.54  ok
+2800px/02-Opening.jpg                            2800 × 3238  0.98 MB  q95  Δ0.52  ok
+2800px/03-Introduction.jpg                       2800 × 3164  0.83 MB  q95  Δ0.37  ok
+2800px/04-Project-Overview.jpg                   2800 × 2434  0.40 MB  q95  Δ0.18  ok
+2800px/05-Design-Direction-Colour.jpg            2800 × 2078  0.34 MB  q95  Δ0.19  ok
+2800px/06-Design-Direction-Type.jpg              2800 × 3214  0.79 MB  q95  Δ0.46  ok
+2800px/07-Homepage-Experience.jpg                2800 × 6134  2.07 MB  q95  Δ0.41  ok
+2800px/08-Advisory-Form.jpg                      2800 × 3658  0.98 MB  q95  Δ0.46  ok
+2800px/09-Global-Reach.jpg                       2800 × 2804  0.79 MB  q95  Δ0.50  ok
+2800px/10-Study-Destinations.jpg                 2800 × 4174  1.13 MB  q95  Δ0.37  ok
+2800px/11-Country-Guides.jpg                     2800 × 3584  0.99 MB  q95  Δ0.26  ok
+2800px/12-Course-Finder.jpg                      2800 × 4752  1.27 MB  q95  Δ0.28  ok
+2800px/13-News-And-Blog.jpg                      2800 × 3562  0.84 MB  q95  Δ0.26  ok
+2800px/14-Interaction-And-Navigation.jpg         2800 × 4178  1.21 MB  q95  Δ0.35  ok
+2800px/15-Key-UI-Sections.jpg                    2800 × 4144  1.40 MB  q95  Δ0.51  ok
+2800px/16-Responsive-Design.jpg                  2800 × 3468  1.15 MB  q95  Δ0.36  ok
+2800px/17-Final-Showcase.jpg                     2800 × 2320  0.78 MB  q95  Δ0.53  ok
+
+All images verified: open as sRGB JPEG, correct dimensions, under 10 MB, match the browser render.

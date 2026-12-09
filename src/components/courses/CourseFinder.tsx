@@ -140,7 +140,7 @@ function CourseCard({
           </p>
           <button
             type="button"
-            onClick={openAdvisorDialog}
+            onClick={() => openAdvisorDialog()}
             aria-haspopup="dialog"
             className="group/enq inline-flex items-center gap-1.5 text-sm text-[#0a7fb3] hover:text-[#009cd9] focus-visible:outline-none focus-visible:underline"
           >

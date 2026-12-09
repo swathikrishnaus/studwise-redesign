@@ -1,22 +1,36 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import AdvisorForm from "@/components/shared/AdvisorForm";
+import type { PresetDestination } from "@/components/shared/AdvisorForm";
 import { getLenis } from "@/components/layout/SmoothScroll";
 
 const OPEN_EVENT = "studwise:advisor-open";
 
-/** Opens the site-wide advisor popup (mounted once in the root layout) */
-export function openAdvisorDialog() {
-  window.dispatchEvent(new Event(OPEN_EVENT));
+/** Opens the site-wide advisor popup (mounted once in the root layout);
+    pass a destination when the student is already looking at one, so the
+    form doesn't ask for it again */
+export function openAdvisorDialog(destination?: PresetDestination) {
+  window.dispatchEvent(new CustomEvent<PresetDestination | undefined>(OPEN_EVENT, { detail: destination }));
+}
+
+/** A "#consultation-panel" link can name its destination with
+    data-destination (the value), data-destination-label ("the UK") and
+    data-destination-flag (the flag code) */
+function presetFrom(link: Element): PresetDestination | undefined {
+  const value = link.getAttribute("data-destination");
+  if (!value) return undefined;
+  return { value, label: link.getAttribute("data-destination-label") ?? value, flag: link.getAttribute("data-destination-flag") ?? undefined };
 }
 
 export default function AdvisorDialog() {
   const ref = useRef<HTMLDialogElement>(null);
+  const [preset, setPreset] = useState<PresetDestination | undefined>();
 
-  const open = useCallback(() => {
+  const open = useCallback((destination?: PresetDestination) => {
     const dialog = ref.current;
     if (!dialog || dialog.open) return;
+    setPreset(destination);
     dialog.showModal();
     document.documentElement.style.overflow = "hidden";
     getLenis()?.stop();
@@ -37,15 +51,16 @@ export default function AdvisorDialog() {
       if (!link || document.getElementById("consultation-panel")) return;
       e.preventDefault();
       e.stopPropagation();
-      open();
+      open(presetFrom(link));
     };
+    const onOpen = (e: Event) => open((e as CustomEvent<PresetDestination | undefined>).detail);
     dialog.addEventListener("close", onClose);
     document.addEventListener("click", onAnchor);
-    window.addEventListener(OPEN_EVENT, open);
+    window.addEventListener(OPEN_EVENT, onOpen);
     return () => {
       dialog.removeEventListener("close", onClose);
       document.removeEventListener("click", onAnchor);
-      window.removeEventListener(OPEN_EVENT, open);
+      window.removeEventListener(OPEN_EVENT, onOpen);
       onClose();
     };
   }, [open]);
@@ -67,7 +82,8 @@ export default function AdvisorDialog() {
         }}
       >
         <div className="flex w-full max-w-[30rem] max-h-[calc(100dvh-1.25rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-3xl">
-          <AdvisorForm id="advisor-dialog-form" dialog onClose={close} />
+          {/* A fresh form for each destination it was opened for */}
+          <AdvisorForm key={preset?.value ?? "any"} id="advisor-dialog-form" dialog onClose={close} destination={preset} />
         </div>
       </div>
     </dialog>

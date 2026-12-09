@@ -1,0 +1,162 @@
+/* Per-panel composition. Each panel is 1400px wide; the cover is 1400 × 1050. */
+
+figure { margin: 0; }
+figcaption { margin-top: 18px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+figcaption .cap { color: var(--sky-deep); }
+.g-navy figcaption .cap, .g-night figcaption .cap { color: var(--sky-soft); }
+figcaption .n, .gl-notes .n { font-weight: 600; font-size: 13px; letter-spacing: 0.08em; color: var(--sky-deep); flex: none; }
+.g-navy .n, .g-night .n { color: var(--sky-soft); }
+figcaption .sub { font-size: 20px; }
+figcaption .note { margin-top: 4px; }
+.card { border-radius: 18px; background: var(--white); box-shadow: var(--shadow-soft); }
+.dd-head { display: grid; grid-template-columns: 1fr 440px; gap: 80px; align-items: end; margin-top: 72px; }
+
+/* ---------- Cover ---------- */
+.cover { height: 1050px; }
+.cover .top { position: absolute; left: var(--pad); right: var(--pad); top: 64px; display: flex; justify-content: space-between; align-items: center; }
+.cover .logo { width: 132px; filter: brightness(0) invert(1); }
+.cover .title { position: absolute; left: var(--pad); top: 212px; color: var(--white); }
+.cover .blurb { position: absolute; left: 948px; top: 242px; width: 340px; }
+.cover .blurb .sub { color: var(--white); }
+.cover .blurb .lead { margin-top: 16px; font-size: 17px; }
+.cover .desk { position: absolute; left: var(--pad); top: 470px; width: 920px; }
+.cover .mob { position: absolute; left: 1068px; top: 418px; width: 236px; }
+
+/* ---------- 01 Opening ---------- */
+.split .h1 { font-size: 88px; }
+.split { display: grid; grid-template-columns: 1fr 420px; gap: 80px; align-items: end; margin-top: 72px; }
+.op-shot { margin-top: 88px; }
+.facts { margin-top: 64px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.facts > div { border-top: 1.5px dashed rgba(0, 156, 217, 0.45); padding-top: 22px; }
+.facts .sub { margin-top: 10px; font-size: 22px; }
+
+/* ---------- 02 Introduction ---------- */
+.intro { display: grid; grid-template-columns: 430px 1fr; gap: 72px; margin-top: 72px; align-items: start; }
+.intro-text .lead { margin-top: 32px; }
+.intro-text .body { margin-top: 18px; }
+.kv { margin-top: 40px; border-top: 1px solid var(--line); }
+.kv > div { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.kv dd { font-size: 16px; color: var(--ink); }
+.src { margin-top: 16px; font-size: 13px; }
+.intro-right { margin-top: 10px; }
+.intro-right .kv { margin-top: 48px; }
+.wide { margin-top: 72px; }
+
+/* ---------- 03 Overview ---------- */
+.ov { display: grid; grid-template-columns: 1fr 560px; gap: 80px; margin-top: 72px; align-items: start; }
+.ov-table { border-top: 1px solid rgba(11, 42, 69, 0.14); }
+.ov-table > div { display: grid; grid-template-columns: 130px 1fr; gap: 20px; padding: 20px 0; border-bottom: 1px solid rgba(11, 42, 69, 0.14); align-items: baseline; }
+.ov-table dd { font-size: 18px; line-height: 1.45; color: var(--ink); }
+.map { margin-top: 96px; background: var(--white); border-radius: 28px; padding: 44px 48px 52px; box-shadow: var(--shadow-soft); }
+.map-head { display: flex; justify-content: space-between; align-items: baseline; }
+.map-home { margin-top: 36px; display: flex; align-items: center; gap: 18px; padding-bottom: 32px; border-bottom: 1.5px dashed rgba(0, 156, 217, 0.45); }
+.map-home span { display: inline-flex; align-items: center; height: 46px; padding: 0 26px; border-radius: 999px; background: var(--navy); color: var(--white); font-weight: 500; font-size: 17px; }
+.map-home em { font-style: normal; display: inline-flex; align-items: center; height: 46px; padding: 0 22px; border-radius: 999px; background: var(--sky); color: var(--white); font-weight: 500; font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; }
+.map-cols { margin-top: 32px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.map-cols > div { display: flex; flex-direction: column; gap: 8px; }
+.map-cols b { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; }
+.map-cols b::before { content: ''; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--sky); }
+.map-cols i { font-style: normal; font-size: 15px; color: var(--ink-2); background: var(--cloud); border-radius: 12px; padding: 11px 14px; }
+
+/* ---------- 04 Colour ---------- */
+.swatches { margin-top: 88px; display: grid; grid-template-columns: 2.2fr 1.4fr 1.4fr 1fr 1fr; gap: 14px; }
+.sw { border-radius: 20px; height: 380px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 0 0 0 1px rgba(11, 42, 69, 0.06); }
+.sw .k { font-weight: 600; font-size: 22px; letter-spacing: -0.02em; }
+.sw .hex { font-size: 14px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.sw .use { font-size: 14px; line-height: 1.45; margin-top: 8px; opacity: 0.8; }
+.sw.dark { color: var(--white); }
+.tints { margin-top: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.tint { border-radius: 16px; height: 92px; padding: 18px 20px; display: flex; justify-content: space-between; align-items: flex-end; box-shadow: inset 0 0 0 1px rgba(11, 42, 69, 0.05); }
+.tint span { font-size: 14px; color: var(--ink-2); }
+.tint code { font-family: inherit; font-size: 13px; color: var(--ink-3); letter-spacing: 0.04em; }
+
+/* ---------- 05 Type & components ---------- */
+.ty { margin-top: 88px; display: grid; grid-template-columns: 560px 1fr; gap: 24px; align-items: end; }
+.comp { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px 24px; align-items: start; }
+.c-nav { grid-column: 1 / -1; }
+.c-filter { grid-column: 1 / -1; }
+
+/* ---------- 06 Homepage journey ---------- */
+.journey { margin-top: 88px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px 56px; position: relative; }
+.journey figure:nth-child(even) { transform: translateY(150px); }
+.journey { padding-bottom: 150px; }
+.journey .shot { border-radius: 12px; }
+
+/* ---------- 07 Advisory form ---------- */
+.af-states { margin-top: 88px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.af-states .shot { border-radius: 22px; }
+.af-context { margin-top: 96px; display: grid; grid-template-columns: 1fr 340px; gap: 56px; align-items: center; }
+.af-context-text .h3 { margin-top: 14px; }
+.af-context-text .body { margin-top: 16px; }
+.af-context-text .cap { color: var(--sky-deep); }
+
+/* ---------- 08 Global reach ---------- */
+.gl-shot { margin-top: 88px; border-radius: 24px; box-shadow: 0 60px 120px -60px rgba(0, 0, 0, 0.7); }
+.gl-notes { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+.gl-notes > div { border-top: 1.5px dashed rgba(56, 189, 248, 0.45); padding-top: 22px; }
+.gl-notes .sub { margin-top: 10px; font-size: 20px; }
+.gl-notes .note { margin-top: 6px; }
+
+/* ---------- 09 Destinations ---------- */
+.ds-top { margin-top: 88px; display: grid; grid-template-columns: 1fr 270px; gap: 48px; align-items: end; }
+.ds-phone .phone { width: 270px; }
+.ds-phone figcaption { flex-direction: column; gap: 4px; }
+.ds-compare { margin-top: 56px; }
+
+/* ---------- 10 Country guides ---------- */
+.cg { margin-top: 88px; display: grid; grid-template-columns: 560px 1fr; gap: 56px; align-items: start; }
+.cg-side { display: flex; flex-direction: column; gap: 48px; }
+.cg-phone { display: grid; grid-template-columns: 250px 1fr; gap: 36px; align-items: end; }
+.cg-phone .phone { width: 250px; }
+.cg-phone .note { margin-top: 10px; }
+.cg-phone .cap { color: var(--sky-deep); }
+
+/* ---------- 11 Course finder ---------- */
+.cf-top { margin-top: 88px; }
+.cf-main { margin-top: 56px; }
+.cf-row { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+.cf-row .shot { border-radius: 12px; }
+
+/* ---------- 12 Blog ---------- */
+.bl { margin-top: 88px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+.bl-main { grid-column: 1 / -1; }
+.bl-src .shot { border-radius: 14px; }
+
+/* ---------- 13 Interaction ---------- */
+.ix-mega { margin-top: 88px; }
+.ix-phones { margin-top: 80px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px; justify-items: center; }
+.ix-phones .phone { width: 262px; }
+.ix-phones figcaption { justify-content: center; }
+
+/* ---------- 14 Key UI sections ---------- */
+.more { margin-top: 88px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 48px 28px; align-items: start; }
+.more .m1 { grid-column: 1 / 5; }
+.more .m2 { grid-column: 5 / 7; margin-top: 120px; }
+.more .m3 { grid-column: 1 / 3; }
+.more .m4 { grid-column: 3 / 7; }
+.more .m5 { grid-column: 1 / 4; }
+.more .m6 { grid-column: 4 / 7; }
+
+/* ---------- 15 Responsive ---------- */
+.rs-phones { margin-top: 88px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px; }
+.rs-phones .phone { width: 100%; }
+.rs-phones figure:nth-child(even) { transform: translateY(64px); }
+.rs-phones figcaption { justify-content: center; }
+.rs-pair { margin-top: 160px; display: grid; grid-template-columns: 560px 110px 230px 1fr; gap: 24px; align-items: center; }
+.rs-pair .phone { width: 230px; }
+.rs-arrow { text-align: center; border-top: 1.5px dashed rgba(0, 156, 217, 0.5); padding-top: 10px; }
+.rs-text .body { margin-top: 12px; }
+.rs-text .cap { color: var(--sky-deep); }
+
+/* ---------- 16 Final ---------- */
+.final { height: 1160px; }
+.fin-stage { position: absolute; inset: 0 0 240px; }
+.fin-a { position: absolute; width: 640px; left: -70px; top: 230px; }
+.fin-c { position: absolute; width: 640px; right: -70px; top: 230px; }
+.fin-b { position: absolute; width: 880px; left: 260px; top: 130px; box-shadow: 0 80px 140px -50px rgba(0, 0, 0, 0.85); }
+.fin-a, .fin-c { filter: brightness(0.82) saturate(0.9); }
+.fin-p1 { position: absolute; width: 230px; left: 170px; top: 420px; }
+.fin-p2 { position: absolute; width: 230px; right: 170px; top: 420px; }
+.fin-foot { position: absolute; left: var(--pad); right: var(--pad); bottom: 72px; display: grid; grid-template-columns: auto 1fr auto; gap: 36px; align-items: center; border-top: 1.5px dashed rgba(56, 189, 248, 0.45); padding-top: 40px; }
+.fin-foot .logo { width: 128px; filter: brightness(0) invert(1); }
+.fin-foot .sub { color: var(--white); font-size: 26px; }

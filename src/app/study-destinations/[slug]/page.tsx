@@ -199,7 +199,16 @@ export default async function DestinationPage(props: PageProps<"/study-destinati
             <div className="hidden lg:block mt-4 rounded-2xl bg-[#0b2a45] text-white p-5">
               <p className="text-lg leading-snug tracking-tight">Planning to study in {inName}?</p>
               <p className="mt-2 text-sm leading-relaxed text-white/70">Get a free session with a Studwise counsellor about courses, universities and visas.</p>
-              <CloudButton href="#consultation-panel" variant="white" size="sm" className="mt-5">
+              {/* Opens the advisor popup with this country already chosen */}
+              <CloudButton
+                href="#consultation-panel"
+                data-destination={d.short}
+                data-destination-label={inName}
+                data-destination-flag={d.code}
+                variant="white"
+                size="sm"
+                className="mt-5"
+              >
                 Book free advisory
               </CloudButton>
             </div>

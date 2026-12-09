@@ -864,48 +864,6 @@ select:focus-visible {
 }
 
 /* --------------------------------------------------------------------------
-   Our Students — tiered arrangements (see StudentsSection)
-   --------------------------------------------------------------------------
-   [data-reveal] items get --rv (0→1) from scroll and data-on="true" once
-   they have entered.
-   -------------------------------------------------------------------------- */
-/* Landing panel rises and scales up from its bottom edge as it arrives */
-.landing-panel {
-  transform: scale(calc(0.84 + var(--lv, 1) * 0.16));
-  transform-origin: 50% 100%;
-  border-radius: calc(4.5rem - var(--lv, 1) * 3rem);
-}
-
-/* Giants slide in from their outer side */
-.giant {
-  opacity: calc(0.1 + var(--rv, 1) * 0.9);
-  transform: translateX(calc((1 - var(--rv, 1)) * var(--dir, -1) * 80px));
-}
-
-/* Orbit tokens pop in, then keep drifting */
-.orbit-token {
-  opacity: var(--rv, 1);
-  transform: scale(calc(0.6 + var(--rv, 1) * 0.4));
-}
-
-.orbit-token__disc {
-  animation: cloud-float-slow 7s ease-in-out infinite;
-  animation-delay: var(--float-delay, 0s);
-}
-
-/* Country cards rise in, a beat apart; their bars fill as they arrive */
-.reach-card {
-  opacity: calc(0.1 + var(--rv, 1) * 0.9);
-  transform: translateY(calc((1 - var(--rv, 1)) * 32px));
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit-token__disc {
-    animation: none;
-  }
-}
-
-/* --------------------------------------------------------------------------
    Offices (see OfficesSection)
    -------------------------------------------------------------------------- */
 .office-row {
@@ -1781,6 +1739,23 @@ html[data-loading] {
   .page-loader__feather,
   .page-loader__shadow,
   .page-loader__glint::after {
+    animation: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Advisor form: the thank-you shown once the form is sent
+   (see components/shared/AdvisorSuccess)
+   -------------------------------------------------------------------------- */
+@keyframes success-rise {
+  from { opacity: 0; transform: translate3d(0, 16px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.success-rise {
+  animation: success-rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .success-rise {
     animation: none;
   }
 }

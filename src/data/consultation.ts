@@ -1,7 +1,8 @@
 /* ==========================================================================
    Consultation form content (components/shared/AdvisorForm)
    ==========================================================================
-   The four quick questions every consultation form on the site asks.
+   The four quick questions every consultation form on the site asks, most
+   important first: name, WhatsApp number, destination and intake.
    ========================================================================== */
 export const destinations = ["UK", "USA", "Canada", "Australia", "Germany", "Ireland", "Other"];
 /* How each destination reads in the confirmation sentence */
@@ -10,7 +11,6 @@ export const destinationPhrase: Record<string, string> = {
   USA: "the USA",
   Other: "your chosen country",
 };
-export const studyLevels = ["Bachelor's", "Master's", "MBA", "Not Sure"];
 export const intakes = ["2027 Jan", "2027 Sep", "2028", "Not sure"];
 
 // Dialling codes for the WhatsApp number (India first; then main study and
@@ -30,5 +30,5 @@ export const dialCodes = [
   { code: "+353", flag: "🇮🇪", country: "Ireland" },
 ];
 
-export const initialData = { destination: "", studyLevel: "", intake: "", dial: "+91", phone: "" };
+export const initialData = { name: "", dial: "+91", phone: "", destination: "", intake: "" };
 export type FormData = typeof initialData;
