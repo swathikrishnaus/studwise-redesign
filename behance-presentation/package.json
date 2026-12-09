@@ -1,0 +1,15 @@
+{
+  "name": "studwise-behance-presentation",
+  "private": true,
+  "type": "module",
+  "description": "Behance case study for the Studwise website. Separate from the site; its dependencies are its own.",
+  "scripts": {
+    "capture": "node scripts/capture.mjs",
+    "preview": "node scripts/serve.mjs",
+    "export": "node scripts/export.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2",
+    "sharp": "^0.35.6"
+  }
+}

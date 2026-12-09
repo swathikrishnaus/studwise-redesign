@@ -1,13 +1,13 @@
 import Link from "next/link";
 
-/** The client's announcements, each linking to where it's answered
+/** The client's announcements (shortened), each linking to where it's answered
     ("#consultation-panel" is the advisor form in the hero just above) */
 const tickerItems = [
-  { text: "7+ Years of Excellence in Study Abroad Consulting", href: "/about" },
-  { text: "UK September 2027 Intake is Open!", href: "/study-destinations/uk" },
-  { text: "Explore Free Education & Low-Cost Study Options in Europe!", href: "/study-destinations" },
-  { text: "Not sure where to start? Book Your FREE 1-on-1 Advisory Session Today!", href: "#consultation-panel" },
-  { text: "Up to 50% Scholarships Available in Top UK Universities!", href: "/services/scholarship-assistance" },
+  { text: "7+ Years of Excellence", href: "/about" },
+  { text: "UK Sep 2027 Intake Open", href: "/study-destinations/uk" },
+  { text: "Free & Low-Cost Study in Europe", href: "/study-destinations" },
+  { text: "Free 1-on-1 Advisory Session", href: "#consultation-panel" },
+  { text: "Up to 50% UK Scholarships", href: "/services/scholarship-assistance" },
 ];
 
 function TickerLink({ href, hidden, children }: { href: string; hidden: boolean; children: string }) {
@@ -39,11 +39,12 @@ export default function MarqueeTicker() {
         {/* Text fades out at both ends, inside the rounded bar; hovering pauses it */}
         <div className="[mask-image:linear-gradient(to_right,transparent,black_4%,black_96%,transparent)]">
           <div className="animate-marquee flex items-center whitespace-nowrap gap-8 text-xs sm:text-[13px] font-normal tracking-wide uppercase">
-            {/* Rendered twice for a continuous loop; the copy is hidden from assistive tech and the tab order */}
-            {[0, 1].map((copy) =>
+            {/* Four rounds of the short list, so each half of the loop is wider than
+                the bar on any screen; only the first round is read out and tabbable */}
+            {[0, 1, 2, 3].map((round) =>
               tickerItems.map((item) => (
-                <div key={`${copy}-${item.text}`} className="flex items-center gap-4" aria-hidden={copy === 1 || undefined}>
-                  <TickerLink href={item.href} hidden={copy === 1}>
+                <div key={`${round}-${item.text}`} className="flex items-center gap-4" aria-hidden={round > 0 || undefined}>
+                  <TickerLink href={item.href} hidden={round > 0}>
                     {item.text}
                   </TickerLink>
                   <span className="text-[#38BDF8] font-normal text-sm select-none" aria-hidden="true">

@@ -76,7 +76,7 @@ export default function MobileTabBar() {
           <div className="relative w-28 shrink-0">
             <button
               type="button"
-              onClick={openAdvisorDialog}
+              onClick={() => openAdvisorDialog()}
               aria-haspopup="dialog"
               aria-label="Book a free advisory session"
               className="absolute left-1/2 -top-7 -ml-7 grid place-items-center w-14 h-14 rounded-full bg-[#009cd9] text-white shadow-[0_8px_18px_-8px_rgba(0,156,217,0.7)] transition-transform duration-200 active:scale-95"
