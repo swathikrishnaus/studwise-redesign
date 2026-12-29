@@ -3,12 +3,6 @@ import localFont from "next/font/local";
 import { Geist_Mono } from "next/font/google";
 import "lenis/dist/lenis.css";
 import "./globals.css";
-import SmoothScroll from "@/components/layout/SmoothScroll";
-import Footer from "@/components/layout/Footer";
-import MobileTabBar from "@/components/navigation/MobileTabBar";
-import FloatingDock from "@/components/layout/FloatingDock";
-import AdvisorDialog from "@/components/shared/AdvisorDialog";
-import PageLoader from "@/components/layout/PageLoader";
 
 const fontSans = localFont({
   src: [
@@ -82,33 +76,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${fontSans.variable} ${fontMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        {/* Brand intro on every full load and refresh */}
-        <PageLoader />
-        <noscript>
-          <style>{`.page-loader{display:none}`}</style>
-        </noscript>
-
-        <a href="#main-content" className="skip-to-content">
-          Skip to main content
-        </a>
-
-        {/* Header will be added during the redesign phase */}
-
-        <SmoothScroll />
-
-        <main id="main-content" className="flex-1">
-          {children}
-        </main>
-
-        <Footer />
-
-        {/* Room under the footer for the phone tab bar, in the footer's colour */}
-        <div className="lg:hidden h-[calc(5rem+env(safe-area-inset-bottom))] bg-[#0b2a45]" aria-hidden="true" />
-        <MobileTabBar />
-        <FloatingDock />
-        <AdvisorDialog />
-      </body>
+      {/* The site's frame (header, footer, loader) lives in (site)/layout.tsx,
+          so the CMS studio at /studio gets a clean page */}
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }
