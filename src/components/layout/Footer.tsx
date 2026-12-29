@@ -1,14 +1,14 @@
 import Link from "next/link";
-import { aboutMenu, headerContact, serviceMenu, socialLinks } from "@/data/navigation";
-import { bookAppointmentHref } from "@/data/whyChooseUs";
+import { aboutMenu, serviceMenu, socialLinksFor } from "@/data/navigation";
+import type { Contact } from "@/data/contact";
 import ScrollWords from "@/components/shared/ScrollWords";
+import { getContact } from "@/sanity/content";
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
-const EMAIL = "info@studwise.in";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
-const columns: { title: string; links: FooterLink[] }[] = [
+const columnsFor = (contact: Contact): { title: string; links: FooterLink[] }[] => [
   {
     title: "About Studwise",
     links: aboutMenu.map((m) => ({ label: m.label, href: m.href })),
@@ -31,18 +31,17 @@ const columns: { title: string; links: FooterLink[] }[] = [
   {
     title: "Connect",
     links: [
-      ...socialLinks.map((s) => ({ label: s.label, href: s.href, external: true })),
-      { label: headerContact.phones[0], href: tel(headerContact.phones[0]) },
-      { label: headerContact.phones[1], href: tel(headerContact.phones[1]) },
-      { label: EMAIL, href: `mailto:${EMAIL}` },
+      ...socialLinksFor(contact).map((s) => ({ label: s.label, href: s.href, external: true })),
+      ...contact.phones.map((ph) => ({ label: ph, href: tel(ph) })),
+      { label: contact.email, href: `mailto:${contact.email}` },
     ],
   },
 ];
 
-const actions = [
-  { label: headerContact.phones[0], href: tel(headerContact.phones[0]) },
-  { label: "Email us", href: `mailto:${EMAIL}` },
-  { label: "Book free advisory", href: bookAppointmentHref, external: true },
+const actionsFor = (contact: Contact) => [
+  { label: contact.phone, href: tel(contact.phone) },
+  { label: "Email us", href: `mailto:${contact.email}` },
+  { label: "Book free advisory", href: contact.whatsappHref, external: true },
 ];
 
 function ExternalIcon() {
@@ -55,7 +54,10 @@ function ExternalIcon() {
 
 const ext = (external?: boolean) => (external ? { target: "_blank", rel: "noopener noreferrer" } : {});
 
-export default function Footer() {
+export default async function Footer() {
+  const contact = await getContact();
+  const columns = columnsFor(contact);
+  const actions = actionsFor(contact);
   const year = new Date().getFullYear();
 
   return (

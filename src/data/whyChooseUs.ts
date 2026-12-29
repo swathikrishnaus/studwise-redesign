@@ -24,8 +24,6 @@ export const whySegments: WhySegment[] = [
   { text: "successfully processing visas.", highlight: true },
 ];
 
-export const bookAppointmentHref = "https://wa.me/919113650884";
-
 /** Key figures shown beside "Book appointment" (moved from the home hero).
     Client-provided (Studwise fact sheet, October 2026): confirm before launch */
 export const whyStats = [

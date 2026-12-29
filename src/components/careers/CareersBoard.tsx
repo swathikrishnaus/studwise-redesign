@@ -7,7 +7,7 @@ import { Icon } from "@/components/shared/PageKit";
 import { getLenis } from "@/components/layout/SmoothScroll";
 import { experienceLevels } from "@/data/careers";
 import type { Opening } from "@/data/careers";
-import { headerContact } from "@/data/navigation";
+import { useContact } from "@/components/layout/ContactProvider";
 
 const PLUS = "M12 5v14M5 12h14";
 const PIN = "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z";
@@ -95,6 +95,7 @@ function Role({ job, open, onToggle, onApply }: { job: Opening; open: boolean; o
 }
 
 export default function CareersBoard({ openings }: { openings: Opening[] }) {
+  const { email } = useContact();
   const [openId, setOpenId] = useState<string | null>(openings[0]?.id ?? null);
   const [applying, setApplying] = useState<Opening | null>(null);
   const [experience, setExperience] = useState("");
@@ -376,8 +377,8 @@ export default function CareersBoard({ openings }: { openings: Opening[] }) {
                 {status === "error" && (
                   <p className="text-[13px] text-rose-600" role="alert">
                     {errorMessage || "Something went wrong sending your application."} Please try again, or email{" "}
-                    <a href={`mailto:${headerContact.email}`} className="underline underline-offset-4">
-                      {headerContact.email}
+                    <a href={`mailto:${email}`} className="underline underline-offset-4">
+                      {email}
                     </a>
                     .
                   </p>

@@ -4,11 +4,12 @@ import HeroHeader from "@/components/hero/HeroHeader";
 import FooterClock from "@/components/layout/FooterClock";
 import { Eyebrow, Icon, gutter, toneAt } from "@/components/shared/PageKit";
 import ContactForm from "@/components/contact-page/ContactForm";
-import { contactEmail, contactIntro, faqIntro, faqs } from "@/data/contact";
-import { headerContact, socialLinks } from "@/data/navigation";
+import { contactIntro, faqIntro } from "@/data/contact";
+import type { Contact } from "@/data/contact";
+import { socialLinks, socialLinksFor } from "@/data/navigation";
 import { SocialBadge } from "@/components/ui/SocialLinks";
-import { directionsUrl, mapEmbedUrl, offices } from "@/data/offices";
-import { bookAppointmentHref } from "@/data/whyChooseUs";
+import { directionsUrl, mapEmbedUrl } from "@/data/offices";
+import { getContact } from "@/sanity/content";
 import CloudButton from "@/components/ui/CloudButton";
 
 export const metadata: Metadata = {
@@ -38,10 +39,10 @@ const ICON = {
   plus: "M12 5v14M5 12h14",
 };
 
-const channels = [
-  { label: "Chat on WhatsApp", value: headerContact.phones[0], href: bookAppointmentHref, external: true, whatsapp: true, icon: WHATSAPP },
-  { label: "Call us", value: headerContact.phones[0], href: tel(headerContact.phones[0]), icon: SOLID.phone },
-  { label: "Email us", value: contactEmail, href: `mailto:${contactEmail}`, icon: SOLID.mail },
+const channelsFor = (contact: Contact) => [
+  { label: "Chat on WhatsApp", value: contact.whatsapp, href: contact.whatsappHref, external: true, whatsapp: true, icon: WHATSAPP },
+  { label: "Call us", value: contact.phone, href: tel(contact.phone), icon: SOLID.phone },
+  { label: "Email us", value: contact.email, href: `mailto:${contact.email}`, icon: SOLID.mail },
 ];
 
 const steps = [
@@ -50,7 +51,10 @@ const steps = [
   { title: "Plan your next step", text: "Book a free advisory session at one of our offices or online." },
 ];
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const contact = await getContact();
+  const { offices, faqs } = contact;
+  const channels = channelsFor(contact);
   return (
     <div className="bg-[#F1F5F9]">
       <HeroHeader />
@@ -131,7 +135,7 @@ export default function ContactPage() {
               </p>
               <p className="mt-5 text-[11px] uppercase tracking-[0.2em] text-slate-400">Phone</p>
               <ul className="mt-2 space-y-1">
-                {headerContact.phones.map((ph) => (
+                {contact.phones.map((ph) => (
                   <li key={ph}>
                     <a href={tel(ph)} className="text-lg tracking-tight text-slate-900 tabular-nums hover:text-[#0a7fb3]">
                       {ph}
@@ -141,7 +145,7 @@ export default function ContactPage() {
               </ul>
               <p className="mt-5 text-[11px] uppercase tracking-[0.2em] text-slate-400">Email</p>
               <ul className="mt-2 space-y-1">
-                {[contactEmail, headerContact.email].map((m) => (
+                {contact.emails.map((m) => (
                   <li key={m}>
                     <a href={`mailto:${m}`} className="text-lg tracking-tight text-slate-900 hover:text-[#0a7fb3] break-all">
                       {m}
@@ -150,7 +154,7 @@ export default function ContactPage() {
                 ))}
               </ul>
               <ul className="mt-6 flex gap-2" aria-label="Studwise on social media">
-                {socialLinks.map((s) => (
+                {socialLinksFor(contact).map((s) => (
                   <li key={s.label}>
                     <a
                       href={s.href}

@@ -5,7 +5,8 @@ import { useEffect, useRef } from "react";
 import type { CSSProperties } from "react";
 import CloudButton from "@/components/ui/CloudButton";
 import { StatCards } from "@/components/shared/PageKit";
-import { bookAppointmentHref, whySegments, whyStats } from "@/data/whyChooseUs";
+import { useContact } from "@/components/layout/ContactProvider";
+import { whySegments, whyStats } from "@/data/whyChooseUs";
 import { clamp, pinnedProgress, smoothstep } from "@/lib/scroll";
 
 type Phrase = { words: string[]; start: number; highlight: boolean };
@@ -19,6 +20,7 @@ for (const seg of whySegments) {
 }
 
 export default function WhyChooseSection() {
+  const { whatsappHref } = useContact();
   const sectionRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
 
@@ -127,7 +129,7 @@ export default function WhyChooseSection() {
               </p>
 
               <div className="why-cta mt-7 sm:mt-9 lg:mt-[min(2.25rem,4vh)] flex flex-col items-start gap-5 sm:gap-7 lg:gap-[min(1.75rem,3.2vh)]">
-                <CloudButton href={bookAppointmentHref} size="lg" target="_blank" rel="noopener noreferrer" className="mt-0">
+                <CloudButton href={whatsappHref} size="lg" target="_blank" rel="noopener noreferrer" className="mt-0">
                   Book appointment
                 </CloudButton>
                 {/* Key figures: pastel stat cards, as on the About page */}

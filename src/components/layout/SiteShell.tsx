@@ -5,13 +5,17 @@ import MobileTabBar from "@/components/navigation/MobileTabBar";
 import FloatingDock from "@/components/layout/FloatingDock";
 import AdvisorDialog from "@/components/shared/AdvisorDialog";
 import PageLoader from "@/components/layout/PageLoader";
+import { ContactProvider } from "@/components/layout/ContactProvider";
+import { getContact } from "@/sanity/content";
 
 /** The website's frame: loader, smooth scrolling, footer and navigation.
     Used by the (site) layout and the 404 page; the CMS studio at /studio
-    sits outside it. */
-export default function SiteShell({ children }: { children: ReactNode }) {
+    sits outside it. Also hands the contact details from the CMS to client
+    components (ContactProvider). */
+export default async function SiteShell({ children }: { children: ReactNode }) {
+  const contact = await getContact();
   return (
-    <>
+    <ContactProvider contact={contact}>
       {/* Brand intro on every full load and refresh */}
       <PageLoader />
       <noscript>
@@ -35,6 +39,6 @@ export default function SiteShell({ children }: { children: ReactNode }) {
       <MobileTabBar />
       <FloatingDock />
       <AdvisorDialog />
-    </>
+    </ContactProvider>
   );
 }

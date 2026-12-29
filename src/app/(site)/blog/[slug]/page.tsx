@@ -12,8 +12,7 @@ import ReadingProgress from "@/components/blog/ReadingProgress";
 import RelatedPosts from "@/components/blog/RelatedPosts";
 import ShareButtons from "@/components/blog/ShareButtons";
 import { formatPostDate, relatedPosts } from "@/data/blog";
-import { getPost, getPostSummaries } from "@/sanity/content";
-import { bookAppointmentHref } from "@/data/whyChooseUs";
+import { getContact, getPost, getPostSummaries } from "@/sanity/content";
 import { SITE_URL } from "@/lib/constants";
 
 // Posts that exist at build time are prerendered; posts published later are
@@ -37,7 +36,7 @@ export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promis
 
 export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
   const { slug } = await props.params;
-  const [post, all] = await Promise.all([getPost(slug), getPostSummaries()]);
+  const [post, all, contact] = await Promise.all([getPost(slug), getPostSummaries(), getContact()]);
   if (!post) notFound();
 
   const url = `${SITE_URL}/blog/${post.slug}`;
@@ -132,7 +131,7 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
               <p className="mt-2 text-[15px] sm:text-base leading-relaxed text-white/70">
                 Get a free one-to-one session with a Studwise counsellor about courses, universities and visas.
               </p>
-              <CloudButton href={bookAppointmentHref} variant="white" size="sm" className="mt-6" target="_blank" rel="noopener noreferrer">
+              <CloudButton href={contact.whatsappHref} variant="white" size="sm" className="mt-6" target="_blank" rel="noopener noreferrer">
                 Talk to an advisor
               </CloudButton>
             </div>

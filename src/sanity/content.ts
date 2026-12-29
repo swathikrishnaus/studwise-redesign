@@ -13,11 +13,13 @@ import type { PostSummary, Topic } from "@/data/blogShared";
 import { tableOfContents } from "@/data/blog";
 import type { BodyItem, Post, Source } from "@/data/blog";
 import type { Opening } from "@/data/careers";
+import { fallbackContactDetails, withLinks } from "@/data/contact";
+import type { Contact, ContactDetails } from "@/data/contact";
 import type { Testimonial, University } from "@/data/testimonials";
 import { sanityFetch } from "./lib/fetch";
 import { hotspotPosition, imageUrl } from "./lib/image";
 import type { SanityImage } from "./lib/image";
-import { OPENINGS_QUERY, POST_QUERY, POST_SUMMARIES_QUERY, TESTIMONIALS_QUERY } from "./queries";
+import { CONTACT_QUERY, OPENINGS_QUERY, POST_QUERY, POST_SUMMARIES_QUERY, TESTIMONIALS_QUERY } from "./queries";
 
 /* ---------------- Testimonials ---------------- */
 
@@ -95,3 +97,25 @@ export const getPost = cache(async (slug: string): Promise<Post | null> => {
 
 /** Roles accepting applications, in the order set in the studio */
 export const getOpenings = cache(() => sanityFetch<Opening[]>({ query: OPENINGS_QUERY, tags: ["jobOpening"] }));
+
+/* ---------------- Contact details ---------------- */
+
+/** Phone numbers, emails, offices and FAQs. A field left empty in the
+    studio (or a missing document) falls back to data/contact.ts, so the
+    header and call buttons always have a number. */
+export const getContact = cache(async (): Promise<Contact> => {
+  const row = await sanityFetch<Partial<Record<keyof ContactDetails, unknown>> | null>({ query: CONTACT_QUERY, tags: ["contact"] });
+  const pick = <K extends keyof ContactDetails>(key: K): ContactDetails[K] => {
+    const value = row?.[key];
+    const filled = Array.isArray(value) ? value.length > 0 : typeof value === "string" && value.trim() !== "";
+    return filled ? (value as ContactDetails[K]) : fallbackContactDetails[key];
+  };
+  return withLinks({
+    phones: pick("phones"),
+    emails: pick("emails"),
+    whatsapp: pick("whatsapp"),
+    notifyEmail: pick("notifyEmail"),
+    offices: pick("offices").map((o) => ({ ...o, address: o.address ?? undefined, mapQuery: o.mapQuery ?? undefined })),
+    faqs: pick("faqs"),
+  });
+});

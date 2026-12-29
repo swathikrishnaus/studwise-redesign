@@ -8,7 +8,8 @@
    (which runs: sanity exec scripts/seed-sanity.ts --with-user-token)
 
    It uploads the photos and logos from public/ and creates the
-   universities, testimonials, blog posts and job openings. Every document
+   universities, testimonials, blog posts, job openings and the contact
+   details (only if they don't exist yet: they're never overwritten). Every document
    has a fixed ID, so running it again overwrites the same documents rather
    than making copies. Careful: that also overwrites edits made in the
    studio since, so only re-run it on a fresh or test dataset.
@@ -23,6 +24,7 @@ import { UNI, testimonials } from "./seed-data/testimonials";
 import { openings } from "./seed-data/careers";
 import posts from "./seed-data/posts.json";
 import news from "./seed-data/news.json";
+import { fallbackContactDetails } from "../src/data/contact";
 
 const client = getCliClient({ apiVersion: "2026-12-01" });
 const PUBLIC = join(process.cwd(), "public");
@@ -234,8 +236,24 @@ async function seed() {
   }
   console.log(`✓ ${openings.length} job openings`);
 
+  // Contact details: one document, created once and then edited in the studio
+  tx.createIfNotExists(contactDetailsDoc());
+  console.log("✓ contact details");
+
   await tx.commit();
   console.log("Done. Open /studio to see the content.");
+}
+
+/** The contact details as they were hard-coded (data/contact.ts) */
+function contactDetailsDoc() {
+  const { offices, faqs, ...contact } = fallbackContactDetails;
+  return {
+    _id: "contactDetails",
+    _type: "contactDetails",
+    ...contact,
+    offices: offices.map((o) => ({ _type: "office", _key: key(), ...o })),
+    faqs: faqs.map((f) => ({ _type: "faq", _key: key(), ...f })),
+  };
 }
 
 seed().catch((error) => {

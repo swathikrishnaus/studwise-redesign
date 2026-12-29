@@ -4,7 +4,7 @@ import { client } from "./client";
 
 /** Cache tags, one per content type. The Sanity webhook
     (app/api/revalidate) clears a tag when a document of that type changes. */
-export type ContentTag = "testimonial" | "post" | "jobOpening";
+export type ContentTag = "testimonial" | "post" | "jobOpening" | "contact";
 
 /** A safety net if the webhook is missing or fails: cached content is
     refreshed at least this often (seconds) */

@@ -1,6 +1,6 @@
 /* GROQ queries for the website. Only published content is read (see
-   lib/client.ts), and only the fields the pages use. Job applications are
-   never queried here. */
+   lib/client.ts), and only the fields the pages use. Job applications and
+   enquiries are never queried here. */
 
 import { defineQuery } from "next-sanity";
 
@@ -74,4 +74,15 @@ export const OPENINGS_QUERY = defineQuery(`
 /** For the application form: the role being applied for, read fresh */
 export const OPENING_FOR_APPLICATION_QUERY = defineQuery(`
   *[_type == "jobOpening" && slug.current == $id && isOpen != false][0] { _id, title, "askExperience": coalesce(askExperience, false) }
+`);
+
+export const CONTACT_QUERY = defineQuery(`
+  *[_type == "contactDetails" && _id == "contactDetails"][0] {
+    phones,
+    emails,
+    whatsapp,
+    notifyEmail,
+    offices[] { kind, city, address, "phones": coalesce(phones, []), "emails": coalesce(emails, []), mapQuery, "comingSoon": coalesce(comingSoon, false) },
+    "faqs": faqs[] { q, a }
+  }
 `);

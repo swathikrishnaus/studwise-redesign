@@ -1,4 +1,7 @@
-import { socialLinks } from "@/data/navigation";
+"use client";
+
+import { useContact } from "@/components/layout/ContactProvider";
+import { socialLinks, socialLinksFor } from "@/data/navigation";
 
 type Social = (typeof socialLinks)[number];
 
@@ -14,10 +17,11 @@ export function SocialBadge({ s, className = "w-6 h-6", glyph = "w-3.5 h-3.5" }:
 }
 
 export default function SocialLinks({ tone = "dark", className = "" }: { tone?: "dark" | "light"; className?: string }) {
+  const contact = useContact();
   const ring = tone === "dark" ? "ring-white/25" : "ring-white";
   return (
     <ul className={`flex items-center gap-2.5 ${className}`} aria-label="Studwise on social media">
-      {socialLinks.map((s) => (
+      {socialLinksFor(contact).map((s) => (
         <li key={s.label}>
           <a
             href={s.href}

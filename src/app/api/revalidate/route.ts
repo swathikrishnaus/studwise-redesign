@@ -19,6 +19,7 @@ const TAGS: Record<string, ContentTag[]> = {
   university: ["testimonial"],
   post: ["post"],
   jobOpening: ["jobOpening"],
+  contactDetails: ["contact"],
 };
 
 export async function POST(request: NextRequest) {

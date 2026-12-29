@@ -12,8 +12,9 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { experienceLevels } from "@/data/careers";
-import { headerContact } from "@/data/navigation";
 import { SITE_URL } from "@/lib/constants";
+import { clientIp, rateLimit } from "@/lib/rateLimit";
+import { getContact } from "@/sanity/content";
 import { getWriteClient } from "@/sanity/lib/writeClient";
 import { client } from "@/sanity/lib/client";
 import { OPENING_FOR_APPLICATION_QUERY } from "@/sanity/queries";
@@ -47,24 +48,11 @@ const Application = z.object({
 
 const fail = (status: number, error: string) => Response.json({ error }, { status });
 
-/* A light brake on repeated submissions from one address. It lives in the
-   server's memory, so it resets on deploys and isn't shared between server
-   instances: enough to slow down a script, not a guarantee. */
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-const recent = new Map<string, number[]>();
-function tooMany(ip: string) {
-  const now = Date.now();
-  const hits = (recent.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  hits.push(now);
-  recent.set(ip, hits);
-  if (recent.size > 5000) recent.clear();
-  return hits.length > MAX_PER_WINDOW;
-}
+/** Up to 5 applications per address every 10 minutes */
+const tooMany = rateLimit({ windowMs: 10 * 60 * 1000, max: 5 });
 
 export async function POST(request: Request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
-  if (tooMany(ip)) return fail(429, "Too many applications from your connection. Please wait a few minutes.");
+  if (tooMany(clientIp(request))) return fail(429, "Too many applications from your connection. Please wait a few minutes.");
 
   let form: FormData;
   try {
@@ -147,7 +135,7 @@ export async function POST(request: Request) {
   // The application is saved; a failed email shouldn't fail the request
   try {
     await sendApplicationEmail({
-      to: process.env.CAREERS_NOTIFY_EMAIL || headerContact.email,
+      to: process.env.CAREERS_NOTIFY_EMAIL || (await getContact()).notifyEmail,
       role: opening.title,
       answers: { ...answers, ...experience },
       resume: { filename, content: bytes },

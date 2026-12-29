@@ -1,7 +1,8 @@
 import Link from "next/link";
 import HeroHeader from "@/components/hero/HeroHeader";
 import { Eyebrow, Icon, gutter } from "@/components/shared/PageKit";
-import { legalContact } from "@/data/legal";
+import { legalContactFor } from "@/data/legal";
+import { getContact } from "@/sanity/content";
 import type { LegalBlock, LegalDoc } from "@/data/legal";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -31,6 +32,11 @@ function Block({ block }: { block: LegalBlock }) {
         <Icon d={ARROW} className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
       </Link>
     );
+  return <ContactBlock />;
+}
+
+async function ContactBlock() {
+  const legalContact = legalContactFor(await getContact());
   const row = "flex items-start gap-3 body-text text-slate-700";
   return (
     <address className="not-italic rounded-2xl bg-[#eef7fc] ring-1 ring-[#009cd9]/10 p-5 sm:p-6 space-y-3">

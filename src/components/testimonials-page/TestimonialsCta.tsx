@@ -3,12 +3,14 @@ import AdvisorForm from "@/components/shared/AdvisorForm";
 import SoftCloud, { CLOUD_PUFF } from "@/components/hero/SoftCloud";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import { Eyebrow } from "@/components/shared/PageKit";
-import { headerContact, socialLinks } from "@/data/navigation";
+import { socialLinksFor } from "@/data/navigation";
+import { getContact } from "@/sanity/content";
 import { SocialBadge } from "@/components/ui/SocialLinks";
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 
-export default function TestimonialsCta() {
+export default async function TestimonialsCta() {
+  const contact = await getContact();
   return (
     <section aria-labelledby="tm-cta-heading">
       <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#0aa6e3] via-[#009cd9] to-[#0a7fb3] text-white px-5 py-12 sm:px-10 sm:py-16 lg:px-14 lg:py-20 xl:px-16">
@@ -39,7 +41,7 @@ export default function TestimonialsCta() {
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <span className="text-[11px] uppercase tracking-[0.2em] text-sky-100/80">Follow us</span>
                 <ul className="flex flex-wrap gap-2" aria-label="Studwise on social media">
-                  {socialLinks.map((sl) => (
+                  {socialLinksFor(contact).map((sl) => (
                     <li key={sl.label}>
                       <a
                         href={sl.href}
@@ -60,7 +62,7 @@ export default function TestimonialsCta() {
             <dl className="grid sm:grid-cols-3 gap-5 pt-6 border-t border-white/20 text-sm">
               <div>
                 <dt className="text-[11px] uppercase tracking-[0.2em] text-sky-100/80">Call us</dt>
-                {headerContact.phones.map((ph) => (
+                {contact.phones.map((ph) => (
                   <dd key={ph} className="mt-1.5">
                     <a href={tel(ph)} className="tabular-nums text-white hover:text-sky-100">
                       {ph}
@@ -71,14 +73,14 @@ export default function TestimonialsCta() {
               <div>
                 <dt className="text-[11px] uppercase tracking-[0.2em] text-sky-100/80">Email</dt>
                 <dd className="mt-1.5">
-                  <a href={`mailto:${headerContact.email}`} className="text-white hover:text-sky-100">
-                    {headerContact.email}
+                  <a href={`mailto:${contact.email}`} className="text-white hover:text-sky-100">
+                    {contact.email}
                   </a>
                 </dd>
               </div>
               <div>
                 <dt className="text-[11px] uppercase tracking-[0.2em] text-sky-100/80">Visit us</dt>
-                <dd className="mt-1.5 text-white">Manjeri · Valanchery · Calicut</dd>
+                <dd className="mt-1.5 text-white">{contact.offices.map((o) => o.city).join(" · ")}</dd>
               </div>
             </dl>
           </div>

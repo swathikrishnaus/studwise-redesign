@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import type { ChangeEvent, FormEvent, ReactNode } from "react";
 import { destinations, dialCodes, initialData, intakes } from "@/data/consultation";
 import type { FormData } from "@/data/consultation";
-import { bookAppointmentHref } from "@/data/whyChooseUs";
+import { useContact } from "@/components/layout/ContactProvider";
 import AdvisorSuccess from "./AdvisorSuccess";
 
 /** WhatsApp mark as a stroke icon: the round speech bubble with its tail, and the handset inside */
@@ -78,6 +78,7 @@ function Option({
     tall, or lying flat (icon beside the text) on desktop screens under
     960px tall */
 function DirectTiles() {
+  const contact = useContact();
   const tile = "group flex flex-col low:flex-row low:items-center low:gap-3 rounded-2xl p-4 low:p-3 transition-colors duration-300";
   const arrow =
     "low:hidden w-4 h-4 text-slate-400 transition-all duration-300 group-hover:text-white group-hover:translate-x-0.5 group-hover:-translate-y-0.5";
@@ -86,7 +87,7 @@ function DirectTiles() {
   const extra = "mt-3 low:hidden flex items-center gap-1.5 text-xs transition-colors group-hover:text-white";
   return (
     <div className="grid grid-cols-2 gap-2.5">
-      <a href={bookAppointmentHref} target="_blank" rel="noopener noreferrer" className={`${tile} bg-[#effaf3] hover:bg-[#25d366]`}>
+      <a href={contact.whatsappHref} target="_blank" rel="noopener noreferrer" className={`${tile} bg-[#effaf3] hover:bg-[#25d366]`}>
         <span className="flex items-start justify-between low:shrink-0">
           <span className="grid place-items-center w-10 h-10 rounded-full bg-[#25d366] text-white transition-colors duration-300 group-hover:bg-white group-hover:text-[#1da851]">
             <Stroke d={WHATSAPP_STROKE} className="w-5 h-5" width={1.8} />
@@ -103,7 +104,7 @@ function DirectTiles() {
         </span>
       </a>
 
-      <a href="tel:+919113650884" className={`${tile} bg-[#eef7fc] hover:bg-[#009cd9]`}>
+      <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className={`${tile} bg-[#eef7fc] hover:bg-[#009cd9]`}>
         <span className="flex items-start justify-between low:shrink-0">
           <span className="grid place-items-center w-10 h-10 rounded-full bg-[#009cd9] text-white transition-colors duration-300 group-hover:bg-white group-hover:text-[#009cd9]">
             <Stroke d={PHONE} className="w-[18px] h-[18px]" width={1.8} />
@@ -112,7 +113,7 @@ function DirectTiles() {
         </span>
         <span className="flex min-w-0 flex-col">
           <span className={title}>Call an advisor</span>
-          <span className={`${sub} tabular-nums whitespace-nowrap`}>+91 91136 50884</span>
+          <span className={`${sub} tabular-nums whitespace-nowrap`}>{contact.phone}</span>
         </span>
         <span className={`${extra} text-[#0a7fb3]`}>
           <Stroke d={CLOCK} className="w-3.5 h-3.5" />
@@ -125,11 +126,12 @@ function DirectTiles() {
 
 /** The two direct lines as a row of slim buttons under the submit button (compact layout) */
 function DirectButtons({ className = "" }: { className?: string }) {
+  const contact = useContact();
   const btn = "group inline-flex items-center justify-center gap-2 h-11 rounded-full text-sm transition-colors duration-300";
   return (
     <div className={`grid grid-cols-2 gap-2 ${className}`}>
       <a
-        href={bookAppointmentHref}
+        href={contact.whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
         className={`${btn} bg-[#effaf3] text-slate-800 hover:bg-[#25d366] hover:text-white`}
@@ -137,7 +139,7 @@ function DirectButtons({ className = "" }: { className?: string }) {
         <Stroke d={WHATSAPP_STROKE} className="w-[18px] h-[18px] text-[#25d366] transition-colors group-hover:text-white" width={1.8} />
         WhatsApp
       </a>
-      <a href="tel:+919113650884" className={`${btn} bg-[#eef7fc] text-slate-800 hover:bg-[#009cd9] hover:text-white`}>
+      <a href={`tel:${contact.phone.replace(/\s/g, "")}`} className={`${btn} bg-[#eef7fc] text-slate-800 hover:bg-[#009cd9] hover:text-white`}>
         <Stroke d={PHONE} className="w-4 h-4 text-[#009cd9] transition-colors group-hover:text-white" width={1.8} />
         Call us
       </a>
@@ -173,6 +175,7 @@ export default function AdvisorForm({
   const [askDestination, setAskDestination] = useState(!preset);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const phoneId = useId();
   const nameId = useId();
 
@@ -181,13 +184,38 @@ export default function AdvisorForm({
     setFormData((prev) => ({ ...prev, [name]: name === "phone" ? value.replace(/[^\d\s]/g, "") : value }));
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  /** Saves the request for the team (studio → Enquiries), who reply on WhatsApp */
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (loading) return;
     setLoading(true);
-    setTimeout(() => {
+    setError("");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          form: "advisor",
+          name: formData.name.trim(),
+          phone: `${formData.dial} ${formData.phone.trim()}`,
+          destination: formData.destination,
+          intake: formData.intake,
+          page: window.location.pathname,
+          website: String(new window.FormData(e.currentTarget).get("website") ?? ""),
+        }),
+      });
+      if (res.ok) {
+        setSubmitted(true);
+        return;
+      }
+      // The server explains problems the student can fix
+      const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+      setError(error || "Something went wrong sending your details.");
+    } catch {
+      setError("Something went wrong sending your details.");
+    } finally {
       setLoading(false);
-      setSubmitted(true);
-    }, 450);
+    }
   };
 
   // India needs exactly 10 digits; other countries vary (7–12). A leading
@@ -438,7 +466,15 @@ export default function AdvisorForm({
             </div>
           </Question>
 
+          {/* Spam trap: hidden from people, but bots fill in every field */}
+          <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+
           <div className="pt-0.5 sm:pt-1 short:pt-0">
+            {error && (
+              <p className="mb-2.5 text-[13px] text-rose-600" role="alert">
+                {error} Please try again, or message us on WhatsApp.
+              </p>
+            )}
             <button
               type="submit"
               disabled={loading}
