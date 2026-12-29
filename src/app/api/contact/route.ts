@@ -5,9 +5,10 @@
    an advisor" form on the homepage, About, Testimonials and the popup
    ("advisor").
    1. Checks the answers.
-   2. Saves the enquiry in Sanity, where the team follows it up (studio →
-      Enquiries). Enquiry IDs start with "enquiries.", which Sanity never
-      returns to public (unsigned) requests, so visitors' details stay private.
+   2. Saves the enquiry in the "Studwise Private" Sanity project, where the
+      team follows it up (studio → Enquiries & applications). Its dataset is
+      private and only admins are members, so visitors' details can't be read
+      through any public API, and editors can't see them.
    3. Emails the team, if email is set up.
    ========================================================================== */
 
@@ -18,7 +19,7 @@ import { SITE_URL } from "@/lib/constants";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import { sendTeamEmail } from "@/lib/teamEmail";
 import { getContact } from "@/sanity/content";
-import { getWriteClient } from "@/sanity/lib/writeClient";
+import { getPrivateWriteClient } from "@/sanity/lib/privateWriteClient";
 
 const text = (max: number) => z.string().trim().max(max);
 
@@ -69,7 +70,7 @@ export async function POST(request: Request) {
 
   let id: string;
   try {
-    const doc = await getWriteClient().create<Record<string, unknown>>({
+    const doc = await getPrivateWriteClient().create<Record<string, unknown>>({
       _id: `enquiries.${randomUUID()}`,
       _type: "enquiry",
       status: "new",
@@ -98,7 +99,7 @@ export async function POST(request: Request) {
       text: [
         ...lines,
         enquiry.page && `\nSent from ${SITE_URL}${enquiry.page}`,
-        `\nFollow it up and set its status in the studio:\n${SITE_URL}/studio/intent/edit/id=${id};type=enquiry`,
+        `\nFollow it up and set its status in the studio:\n${SITE_URL}/studio/private/intent/edit/id=${id};type=enquiry`,
       ]
         .filter(Boolean)
         .join("\n"),

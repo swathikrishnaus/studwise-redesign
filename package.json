@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "seed": "sanity exec scripts/seed-sanity.ts --with-user-token",
-    "backup:cms": "sanity datasets export production backups/production.tar.gz --overwrite"
+    "backup:cms": "sanity datasets export production backups/production.tar.gz --overwrite",
+    "backup:private": "sanity datasets export production backups/private.tar.gz --project 9pf6bxa4 --overwrite"
   },
   "dependencies": {
     "@sanity/icons": "^5.4.1",
@@ -23,6 +24,7 @@
     "react-dom": "19.3.1",
     "resend": "^6.51.2",
     "sanity": "^7.1.0",
+    "sanity-plugin-media": "^7.1.3",
     "server-only": "^0.0.1",
     "styled-components": "^6.7.0",
     "zod": "^4.6.7"

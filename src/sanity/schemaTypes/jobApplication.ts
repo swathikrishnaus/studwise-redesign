@@ -11,10 +11,11 @@ export const APPLICATION_STATUSES = [
 ];
 
 /* Applications are created by the careers form (app/api/careers/apply), never
-   in the studio. Their IDs start with "applications." which keeps them out of
-   public API reads even though the dataset is public: only signed-in studio
-   users and the server's token can see them. The applicant's answers are
-   read-only; the team works with the status and notes. */
+   in the studio. They live in the "Studwise Private" project, whose dataset
+   is private and whose only members are admins: editors and the public can't
+   read them. (Their IDs also start with "applications.", which Sanity never
+   returns to unsigned requests, as a second safeguard.) The applicant's
+   answers are read-only; the team works with the status and notes. */
 export const jobApplication = defineType({
   name: "jobApplication",
   title: "Job application",
@@ -36,7 +37,8 @@ export const jobApplication = defineType({
       description: "Only visible here, never to the applicant.",
     }),
     defineField({ name: "role", title: "Role", type: "string", readOnly: true }),
-    defineField({ name: "opening", title: "Job opening", type: "reference", to: [{ type: "jobOpening" }], readOnly: true }),
+    // Job openings are in the other project, so the role is kept by its ID
+    defineField({ name: "openingId", title: "Job opening ID", type: "string", readOnly: true }),
     defineField({ name: "name", title: "Name", type: "string", readOnly: true }),
     defineField({ name: "email", title: "Email", type: "string", readOnly: true }),
     defineField({ name: "phone", title: "Phone", type: "string", readOnly: true }),

@@ -17,6 +17,7 @@ const TAGS: Record<string, ContentTag[]> = {
   testimonial: ["testimonial"],
   // University names and logos are shown on testimonials
   university: ["testimonial"],
+  studentSpotlight: ["spotlight"],
   post: ["post"],
   jobOpening: ["jobOpening"],
   contactDetails: ["contact"],

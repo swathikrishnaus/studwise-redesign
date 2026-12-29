@@ -8,8 +8,10 @@
    (which runs: sanity exec scripts/seed-sanity.ts --with-user-token)
 
    It uploads the photos and logos from public/ and creates the
-   universities, testimonials, blog posts, job openings and the contact
-   details (only if they don't exist yet: they're never overwritten). Every document
+   universities, testimonials, student spotlights, blog posts, job openings
+   and the contact details (only if they don't exist yet: they're never
+   overwritten). Enquiries and applications live in the separate "Studwise
+   Private" project and are never seeded. Every document
    has a fixed ID, so running it again overwrites the same documents rather
    than making copies. Careful: that also overwrites edits made in the
    studio since, so only re-run it on a fresh or test dataset.
@@ -22,6 +24,7 @@ import { getCliClient } from "sanity/cli";
 import { LexoRank } from "lexorank";
 import { UNI, testimonials } from "./seed-data/testimonials";
 import { openings } from "./seed-data/careers";
+import { spotlightStudents } from "./seed-data/studentSpotlight";
 import posts from "./seed-data/posts.json";
 import news from "./seed-data/news.json";
 import { fallbackContactDetails } from "../src/data/contact";
@@ -194,6 +197,21 @@ async function seed() {
     });
   }
   console.log(`✓ ${ordered.length} testimonials`);
+
+  // Student spotlights
+  const spotlightRanks = ranks(spotlightStudents.length);
+  for (const [i, st] of spotlightStudents.entries()) {
+    tx.createOrReplace({
+      _id: `studentSpotlight-${st.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`,
+      _type: "studentSpotlight",
+      orderRank: spotlightRanks[i],
+      name: st.name,
+      photo: { _type: "image", asset: { _type: "reference", _ref: await upload(st.photo) }, ...hotspot(st.focus) },
+      alt: st.alt,
+      caption: st.caption,
+    });
+  }
+  console.log(`✓ ${spotlightStudents.length} student spotlights`);
 
   // Blog posts
   const allPosts = [...(posts as RawPost[]), ...(news as RawPost[])];

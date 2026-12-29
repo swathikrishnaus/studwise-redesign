@@ -21,6 +21,19 @@ export const TESTIMONIALS_QUERY = defineQuery(`
   }
 `);
 
+export const SPOTLIGHT_QUERY = defineQuery(`
+  *[_type == "studentSpotlight" && defined(photo.asset)] | order(orderRank) {
+    "id": _id,
+    name,
+    alt,
+    caption,
+    country,
+    course,
+    university,
+    photo ${IMAGE}
+  }
+`);
+
 const POST_SUMMARY = `
   "slug": slug.current,
   title,

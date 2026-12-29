@@ -15,9 +15,9 @@ export const ENQUIRY_FORMS = [
 
 /* Enquiries are created by the website's forms (app/api/contact): the
    contact page form and the "Talk to an advisor" form. Like job
-   applications, their IDs start with "enquiries." so public API reads never
-   return them: only signed-in studio users and the server's token can. The
-   visitor's answers are read-only; the team works with the status and notes. */
+   applications, they live in the "Studwise Private" project (private
+   dataset, admins only) and their IDs start with "enquiries.". The visitor's
+   answers are read-only; the team works with the status and notes. */
 export const enquiry = defineType({
   name: "enquiry",
   title: "Enquiry",

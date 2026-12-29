@@ -10,6 +10,7 @@ import HomeTestimonials from "@/components/testimonials/HomeTestimonials";
 import HomeBlog from "@/components/blog/HomeBlog";
 import FlightPlane from "@/components/flight/FlightPlane";
 import StudentSpotlight from "@/components/spotlight/StudentSpotlight";
+import { getSpotlightStudents } from "@/sanity/content";
 
 export const metadata: Metadata = {
   title: "Studwise — Study Abroad Consultants",
@@ -17,7 +18,8 @@ export const metadata: Metadata = {
     "Studwise helps students find the right universities, courses, and study destinations abroad. Expert guidance from application to arrival.",
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const spotlightStudents = await getSpotlightStudents();
   return (
     <>
       <StudyAbroadHero />
@@ -25,7 +27,7 @@ export default function HomePage() {
       <ServicesSection />
       <StudentsSection countries={destinations.map((d) => ({ name: d.short, code: d.code, slug: d.slug, region: d.region }))} />
       <UniversitiesSection />
-      <StudentSpotlight />
+      <StudentSpotlight students={spotlightStudents} />
       <HomeTestimonials />
       <HomeBlog />
       <OfficesSection />

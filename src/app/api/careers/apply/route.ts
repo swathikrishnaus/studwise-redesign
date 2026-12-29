@@ -2,10 +2,11 @@
    POST /api/careers/apply — job applications from the careers page
    ==========================================================================
    1. Checks the answers and the resume (type, size and actual contents).
-   2. Saves the resume and the application in Sanity, where the team reviews
-      them (studio → Applications). Application IDs start with
-      "applications.", which Sanity never returns to public (unsigned)
-      requests, so applicants' details stay private.
+   2. Saves the resume and the application in the "Studwise Private" Sanity
+      project, where the team reviews them (studio → Enquiries &
+      applications). Its dataset is private and only admins are members, so
+      applicants' details and resumes can't be listed through any public API,
+      and editors can't see them.
    3. Emails the team, with the resume attached, if email is set up.
    ========================================================================== */
 
@@ -15,7 +16,7 @@ import { experienceLevels } from "@/data/careers";
 import { SITE_URL } from "@/lib/constants";
 import { clientIp, rateLimit } from "@/lib/rateLimit";
 import { getContact } from "@/sanity/content";
-import { getWriteClient } from "@/sanity/lib/writeClient";
+import { getPrivateWriteClient } from "@/sanity/lib/privateWriteClient";
 import { client } from "@/sanity/lib/client";
 import { OPENING_FOR_APPLICATION_QUERY } from "@/sanity/queries";
 import { sendApplicationEmail } from "./email";
@@ -110,14 +111,14 @@ export async function POST(request: Request) {
 
   let id: string;
   try {
-    const sanity = getWriteClient();
+    const sanity = getPrivateWriteClient();
     const asset = await sanity.assets.upload("file", bytes, { filename, contentType: format.type });
     const doc = await sanity.create({
       _id: `applications.${randomUUID()}`,
       _type: "jobApplication",
       status: "new",
       role: opening.title,
-      opening: { _type: "reference", _ref: opening._id, _weak: true },
+      openingId: answers.opening,
       name: answers.name,
       email: answers.email,
       phone: answers.phone,
@@ -139,7 +140,7 @@ export async function POST(request: Request) {
       role: opening.title,
       answers: { ...answers, ...experience },
       resume: { filename, content: bytes },
-      studioUrl: `${SITE_URL}/studio/intent/edit/id=${id};type=jobApplication`,
+      studioUrl: `${SITE_URL}/studio/private/intent/edit/id=${id};type=jobApplication`,
     });
   } catch (error) {
     console.error("[careers] Application saved, but the email failed", error);

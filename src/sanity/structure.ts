@@ -7,7 +7,9 @@ import { EnvelopeIcon } from "@sanity/icons/Envelope";
 import { HomeIcon } from "@sanity/icons/Home";
 import { InboxIcon } from "@sanity/icons/Inbox";
 import { PinIcon } from "@sanity/icons/Pin";
+import { StarIcon } from "@sanity/icons/Star";
 import { UserIcon } from "@sanity/icons/User";
+import { isAdmin } from "./roles";
 
 /** An inbox for documents the website creates: "New" first, then everything */
 const inbox = (S: StructureBuilder, type: string, title: string, newTitle: string, allIcon: typeof InboxIcon) =>
@@ -41,29 +43,14 @@ const inbox = (S: StructureBuilder, type: string, title: string, newTitle: strin
         ])
     );
 
-/** The studio's left-hand menu, grouped the way the team works:
-    enquiries and contact details, testimonials, the blog, and careers with
-    incoming applications. */
-export const structure: StructureResolver = (S, context) =>
-  S.list()
-    .title("Studwise")
+/** The "Website content" menu: what's on the website. Editors see the
+    blog, testimonials and student spotlights; admins also see contact
+    details and job openings (admin-only, see sanity/roles.ts). */
+export const contentStructure: StructureResolver = (S, context) => {
+  const admin = isAdmin(context.currentUser);
+  return S.list()
+    .title("Website content")
     .items([
-      inbox(S, "enquiry", "Enquiries", "New enquiries", EnvelopeIcon),
-      // A single document, opened directly
-      S.listItem()
-        .title("Contact details")
-        .id("contactDetails")
-        .icon(PinIcon)
-        .child(S.document().schemaType("contactDetails").documentId("contactDetails").title("Contact details")),
-
-      S.divider(),
-
-      // Drag to reorder: the website shows testimonials in this order
-      orderableDocumentListDeskItem({ type: "testimonial", title: "Testimonials", icon: CommentIcon, S, context }),
-      S.documentTypeListItem("university").title("Universities").icon(HomeIcon),
-
-      S.divider(),
-
       S.listItem()
         .title("Blog posts")
         .icon(DocumentTextIcon)
@@ -75,7 +62,33 @@ export const structure: StructureResolver = (S, context) =>
 
       S.divider(),
 
-      // Drag to reorder: the careers page lists open roles in this order
-      orderableDocumentListDeskItem({ type: "jobOpening", title: "Job openings", icon: CaseIcon, S, context }),
+      // Drag to reorder: the website shows testimonials in this order
+      orderableDocumentListDeskItem({ type: "testimonial", title: "Testimonials", icon: CommentIcon, S, context }),
+      S.documentTypeListItem("university").title("Universities").icon(HomeIcon),
+      // Drag to reorder: the homepage spotlight shows students in this order
+      orderableDocumentListDeskItem({ type: "studentSpotlight", title: "Student spotlights", icon: StarIcon, S, context }),
+
+      ...(admin
+        ? [
+            S.divider(),
+            // A single document, opened directly
+            S.listItem()
+              .title("Contact details")
+              .id("contactDetails")
+              .icon(PinIcon)
+              .child(S.document().schemaType("contactDetails").documentId("contactDetails").title("Contact details")),
+            // Drag to reorder: the careers page lists open roles in this order
+            orderableDocumentListDeskItem({ type: "jobOpening", title: "Job openings", icon: CaseIcon, S, context }),
+          ]
+        : []),
+    ]);
+};
+
+/** The "Enquiries & applications" menu (the private project, admins only) */
+export const privateStructure: StructureResolver = (S) =>
+  S.list()
+    .title("Enquiries & applications")
+    .items([
+      inbox(S, "enquiry", "Enquiries", "New enquiries", EnvelopeIcon),
       inbox(S, "jobApplication", "Applications", "New applications", UserIcon),
     ]);

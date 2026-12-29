@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { isAdmin } from "../roles";
 import { PinIcon } from "@sanity/icons/Pin";
 
 /* One document (ID "contactDetails") holding the phone numbers, emails,
@@ -60,6 +61,8 @@ export const contactDetails = defineType({
   title: "Contact details",
   type: "document",
   icon: PinIcon,
+  // Admin-only (see sanity/roles.ts): read-only for editors
+  readOnly: ({ currentUser }) => !isAdmin(currentUser),
   groups: [
     { name: "contact", title: "Phone & email", default: true },
     { name: "offices", title: "Offices" },

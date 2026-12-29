@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { isAdmin } from "../roles";
 import { CaseIcon } from "@sanity/icons/Case";
 import { orderRankField, orderRankOrdering } from "@sanity/orderable-document-list";
 
@@ -11,6 +12,8 @@ export const jobOpening = defineType({
   title: "Job opening",
   type: "document",
   icon: CaseIcon,
+  // Admin-only (see sanity/roles.ts): read-only for editors
+  readOnly: ({ currentUser }) => !isAdmin(currentUser),
   orderings: [orderRankOrdering],
   fields: [
     orderRankField({ type: "jobOpening" }),

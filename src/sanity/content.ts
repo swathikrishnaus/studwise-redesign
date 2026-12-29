@@ -15,11 +15,12 @@ import type { BodyItem, Post, Source } from "@/data/blog";
 import type { Opening } from "@/data/careers";
 import { fallbackContactDetails, withLinks } from "@/data/contact";
 import type { Contact, ContactDetails } from "@/data/contact";
+import type { SpotlightStudent } from "@/data/studentSpotlight";
 import type { Testimonial, University } from "@/data/testimonials";
 import { sanityFetch } from "./lib/fetch";
 import { hotspotPosition, imageUrl } from "./lib/image";
 import type { SanityImage } from "./lib/image";
-import { CONTACT_QUERY, OPENINGS_QUERY, POST_QUERY, POST_SUMMARIES_QUERY, TESTIMONIALS_QUERY } from "./queries";
+import { CONTACT_QUERY, OPENINGS_QUERY, POST_QUERY, POST_SUMMARIES_QUERY, SPOTLIGHT_QUERY, TESTIMONIALS_QUERY } from "./queries";
 
 /* ---------------- Testimonials ---------------- */
 
@@ -42,6 +43,34 @@ export const getTestimonials = cache(async (): Promise<Testimonial[]> => {
         university: { ...row.university, logo: row.university.logo ?? undefined },
         photo,
         focus: hotspotPosition(row.photo),
+      },
+    ];
+  });
+});
+
+/* ---------------- Student spotlight ---------------- */
+
+type SpotlightRow = Omit<SpotlightStudent, "photo" | "focus" | "country" | "course" | "university"> & {
+  photo: SanityImage;
+  country: string | null;
+  course: string | null;
+  university: string | null;
+};
+
+/** The homepage spotlight students, in the order set in the studio */
+export const getSpotlightStudents = cache(async (): Promise<SpotlightStudent[]> => {
+  const rows = await sanityFetch<SpotlightRow[]>({ query: SPOTLIGHT_QUERY, tags: ["spotlight"] });
+  return rows.flatMap((row) => {
+    const photo = imageUrl(row.photo);
+    if (!photo) return [];
+    return [
+      {
+        ...row,
+        photo,
+        focus: hotspotPosition(row.photo),
+        country: row.country ?? undefined,
+        course: row.course ?? undefined,
+        university: row.university ?? undefined,
       },
     ];
   });
