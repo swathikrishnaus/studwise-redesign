@@ -4,7 +4,7 @@ import { Eyebrow, gutter } from "@/components/shared/PageKit";
 import BlogIndex from "@/components/blog/BlogIndex";
 import BlogCta from "@/components/blog/BlogCta";
 import LatestUpdates from "@/components/blog/LatestUpdates";
-import { getPostSummaries } from "@/sanity/content";
+import { postSummaries } from "@/data/blog";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -13,11 +13,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "/blog" },
 };
 
-export default async function BlogPage() {
-  const postSummaries = await getPostSummaries();
-  // The newest four news posts lead the page; they stay in the article list too
-  const updates = postSummaries.filter((p) => p.topic === "News & Updates").slice(0, 4);
+/* The newest four news posts lead the page; they stay in the article list too */
+const updates = postSummaries.filter((p) => p.topic === "News & Updates").slice(0, 4);
 
+export default function BlogPage() {
   return (
     <div className="bg-[#F1F5F9]">
       <HeroHeader />

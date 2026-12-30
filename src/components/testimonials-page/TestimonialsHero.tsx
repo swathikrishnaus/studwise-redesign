@@ -3,8 +3,12 @@ import HeroHeader from "@/components/hero/HeroHeader";
 import SoftCloud, { CLOUD_PUFF } from "@/components/hero/SoftCloud";
 import CloudButton from "@/components/ui/CloudButton";
 import { gutter } from "@/components/shared/PageKit";
-import { testimonialsIntro } from "@/data/testimonials";
+import { testimonials, testimonialsIntro } from "@/data/testimonials";
 import type { Testimonial } from "@/data/testimonials";
+
+const universities = new Set(testimonials.map((t) => t.university.short)).size;
+const colA = testimonials.filter((_, i) => i % 2 === 0);
+const colB = testimonials.filter((_, i) => i % 2 === 1);
 
 /** Photo card used in the scrolling columns */
 function PhotoCard({ t, className = "" }: { t: Testimonial; className?: string }) {
@@ -20,11 +24,7 @@ function PhotoCard({ t, className = "" }: { t: Testimonial; className?: string }
   );
 }
 
-export default function TestimonialsHero({ testimonials }: { testimonials: Testimonial[] }) {
-  const universities = new Set(testimonials.map((t) => t.university.short)).size;
-  const colA = testimonials.filter((_, i) => i % 2 === 0);
-  const colB = testimonials.filter((_, i) => i % 2 === 1);
-
+export default function TestimonialsHero() {
   return (
     <section aria-labelledby="tm-hero-heading" className="relative bg-[#F1F5F9]">
       <HeroHeader />

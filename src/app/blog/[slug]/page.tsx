@@ -11,20 +11,20 @@ import PostCover from "@/components/blog/PostCover";
 import ReadingProgress from "@/components/blog/ReadingProgress";
 import RelatedPosts from "@/components/blog/RelatedPosts";
 import ShareButtons from "@/components/blog/ShareButtons";
-import { formatPostDate, relatedPosts } from "@/data/blog";
-import { getContact, getPost, getPostSummaries } from "@/sanity/content";
+import { formatPostDate, getPost, posts, relatedPosts } from "@/data/blog";
+import { bookAppointmentHref } from "@/data/whyChooseUs";
 import { SITE_URL } from "@/lib/constants";
 
-// Posts that exist at build time are prerendered; posts published later are
-// rendered on their first visit, and unknown slugs are a 404
-export async function generateStaticParams() {
-  const posts = await getPostSummaries();
+// Only the imported articles exist; any other slug is a 404
+export const dynamicParams = false;
+
+export function generateStaticParams() {
   return posts.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const post = await getPost(slug);
+  const post = getPost(slug);
   if (!post) return {};
   return {
     title: post.title,
@@ -36,7 +36,7 @@ export async function generateMetadata(props: PageProps<"/blog/[slug]">): Promis
 
 export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
   const { slug } = await props.params;
-  const [post, all, contact] = await Promise.all([getPost(slug), getPostSummaries(), getContact()]);
+  const post = getPost(slug);
   if (!post) notFound();
 
   const url = `${SITE_URL}/blog/${post.slug}`;
@@ -96,7 +96,7 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
               <ArticleToc headings={post.headings} variant="inline" />
             </div>
             <div id="article-body" className="rounded-3xl bg-white ring-1 ring-slate-900/5 px-5 py-8 sm:px-10 sm:py-12">
-              <ArticleBody body={post.body} />
+              <ArticleBody blocks={post.blocks} />
               {post.sources && post.sources.length > 0 && (
                 <div className="mt-10 rounded-2xl bg-slate-50 p-5 sm:p-6">
                   <p className="text-[11px] uppercase tracking-[0.18em] text-slate-500">Sources</p>
@@ -131,7 +131,7 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
               <p className="mt-2 text-[15px] sm:text-base leading-relaxed text-white/70">
                 Get a free one-to-one session with a Studwise counsellor about courses, universities and visas.
               </p>
-              <CloudButton href={contact.whatsappHref} variant="white" size="sm" className="mt-6" target="_blank" rel="noopener noreferrer">
+              <CloudButton href={bookAppointmentHref} variant="white" size="sm" className="mt-6" target="_blank" rel="noopener noreferrer">
                 Talk to an advisor
               </CloudButton>
             </div>
@@ -139,7 +139,7 @@ export default async function ArticlePage(props: PageProps<"/blog/[slug]">) {
         </div>
 
         <div className="mt-20 sm:mt-28">
-          <RelatedPosts posts={relatedPosts(post, all)} />
+          <RelatedPosts posts={relatedPosts(post)} />
         </div>
 
         <div className="mt-20 sm:mt-28">

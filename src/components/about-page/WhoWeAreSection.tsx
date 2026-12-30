@@ -4,8 +4,7 @@ import type { CSSProperties } from "react";
 import { whoWeAre } from "@/data/aboutPage";
 import { destinations } from "@/data/destinations";
 import Flag from "@/components/shared/Flag";
-import { directionsUrl } from "@/data/offices";
-import { getContact } from "@/sanity/content";
+import { directionsUrl, offices } from "@/data/offices";
 import { Eyebrow, Icon, gutter } from "@/components/shared/PageKit";
 import ScrollWords from "@/components/shared/ScrollWords";
 
@@ -16,8 +15,7 @@ const PHONE =
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 
-export default async function WhoWeAreSection() {
-  const { offices } = await getContact();
+export default function WhoWeAreSection() {
   return (
     <section id="who-we-are" aria-labelledby="who-heading" className="scroll-mt-6 bg-[#F1F5F9]">
       <div className={`${gutter} py-14 sm:py-20 lg:py-28`}>

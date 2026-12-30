@@ -1,11 +1,10 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/constants";
-import { getPostSummaries } from "@/sanity/content";
+import { posts } from "@/data/blog";
 import { serviceDetails } from "@/data/serviceDetails";
 import { destinations } from "@/data/destinations";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await getPostSummaries();
+export default function sitemap(): MetadataRoute.Sitemap {
   const routes = [
     "",
     "/about",

@@ -10,8 +10,7 @@ import { Icon, gutter, toneAt } from "@/components/shared/PageKit";
 import { destinations, getDestination } from "@/data/destinations";
 import type { Fact } from "@/data/destinationTypes";
 import { courseAreas } from "@/data/courses";
-import { formatPostDate } from "@/data/blogShared";
-import { getPostSummaries } from "@/sanity/content";
+import { formatPostDate, posts } from "@/data/blog";
 
 // Only the destinations in data/destinations.ts exist; any other slug is a 404
 export const dynamicParams = false;
@@ -104,7 +103,7 @@ export default async function DestinationPage(props: PageProps<"/study-destinati
   const courses = courseAreas
     .map((a) => ({ area: a, courses: a.courses.filter((c) => (c.countries as string[]).includes(d.code)) }))
     .filter((x) => x.courses.length);
-  const news = (await getPostSummaries()).filter((p) => p.kicker === d.short).slice(0, 3);
+  const news = posts.filter((p) => p.kicker === d.short).slice(0, 3);
   const others = destinations.filter((o) => o.slug !== d.slug && o.region === d.region).concat(destinations.filter((o) => o.region !== d.region)).slice(0, 8);
 
   const nav = [

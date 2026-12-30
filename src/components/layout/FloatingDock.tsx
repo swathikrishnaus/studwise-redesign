@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { getLenis } from "@/components/layout/SmoothScroll";
 import { SocialBadge } from "@/components/ui/SocialLinks";
-import { useContact } from "@/components/layout/ContactProvider";
-import { socialLinksFor } from "@/data/navigation";
+import { headerContact, socialLinks } from "@/data/navigation";
 
 const PHONE =
   "M3 5a2 2 0 0 1 2-2h2.3a1 1 0 0 1 1 .7l1.1 3.4a1 1 0 0 1-.3 1.1L7.6 9.6a11 11 0 0 0 6.8 6.8l1.4-1.5a1 1 0 0 1 1.1-.3l3.4 1.1a1 1 0 0 1 .7 1V19a2 2 0 0 1-2 2h-1C9.7 21 3 14.3 3 6V5Z";
@@ -12,7 +11,6 @@ const R = 21;
 const C = 2 * Math.PI * R;
 
 export default function FloatingDock() {
-  const contact = useContact();
   const ringRef = useRef<SVGCircleElement>(null);
   const [showTop, setShowTop] = useState(false);
   const [shown, setShown] = useState(false);
@@ -59,7 +57,7 @@ export default function FloatingDock() {
           shown ? "opacity-100 translate-x-0" : "opacity-0 translate-x-16 pointer-events-none"
         }`}
       >
-        {socialLinksFor(contact).map((s) => (
+        {socialLinks.map((s) => (
           <li key={s.label}>
             <a
               href={s.href}
@@ -75,14 +73,14 @@ export default function FloatingDock() {
         ))}
         <li>
           <a
-            href={`tel:${contact.phone.replace(/\s/g, "")}`}
-            aria-label={`Call ${contact.phone}`}
+            href={`tel:${headerContact.phones[0].replace(/\s/g, "")}`}
+            aria-label={`Call ${headerContact.phones[0]}`}
             className="group relative grid place-items-center w-9 h-9 lg:w-10 lg:h-10 rounded-full bg-[#009cd9] text-white transition-transform duration-300 hover:scale-110"
           >
             <svg className="w-[18px] h-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d={PHONE} />
             </svg>
-            <span className={`hidden lg:block ${tip}`}>{contact.phone}</span>
+            <span className={`hidden lg:block ${tip}`}>{headerContact.phones[0]}</span>
           </a>
         </li>
       </ul>

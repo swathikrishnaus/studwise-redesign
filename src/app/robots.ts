@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/_next/", "/studio"],
+      disallow: ["/api/", "/_next/"],
     },
     sitemap: "https://studwise.in/sitemap.xml",
   };

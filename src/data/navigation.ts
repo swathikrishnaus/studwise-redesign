@@ -92,6 +92,12 @@ export const mobileTabLinks: NavLink[] = [
   { label: "Contact", href: "/contact" },
 ];
 
+/** Header contact details, as on studwise.in */
+export const headerContact = {
+  phones: ["+91 91136 50884", "+91 75106 50884"],
+  email: "istudwise@gmail.com",
+};
+
 export const footerNavLinks: NavLink[] = [
   { label: "About Us", href: "/about" },
   { label: "Course Finder", href: "/courses" },
@@ -102,9 +108,7 @@ export const footerNavLinks: NavLink[] = [
   { label: "Contact Us", href: "/contact" },
 ];
 
-/** Social profiles linked from studwise.in (Instagram and WhatsApp). The
-    WhatsApp link here is a placeholder: use socialLinksFor(), which points
-    it at the number set in the studio. */
+/** Social profiles linked from studwise.in (Instagram and WhatsApp) */
 export const socialLinks = [
   {
     label: "Instagram",
@@ -120,7 +124,3 @@ export const socialLinks = [
     icon: "M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3ZM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z",
   },
 ];
-
-/** The social links, with WhatsApp opening a chat with the studio's number */
-export const socialLinksFor = (contact: { whatsappHref: string }) =>
-  socialLinks.map((s) => (s.label === "WhatsApp" ? { ...s, href: contact.whatsappHref } : s));

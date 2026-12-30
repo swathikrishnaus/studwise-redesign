@@ -4,15 +4,13 @@ import AdvisorForm from "@/components/shared/AdvisorForm";
 import SoftCloud, { CLOUD_PUFF } from "@/components/hero/SoftCloud";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import { aboutCta, centres } from "@/data/aboutPage";
-import { socialLinksFor } from "@/data/navigation";
-import { getContact } from "@/sanity/content";
+import { headerContact, socialLinks } from "@/data/navigation";
 import { SocialBadge } from "@/components/ui/SocialLinks";
 import { Eyebrow, gutter } from "@/components/shared/PageKit";
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 
-export default async function AboutCtaSection() {
-  const contact = await getContact();
+export default function AboutCtaSection() {
   return (
     <section aria-labelledby="about-cta-heading" className="bg-[#F1F5F9]">
       <div className={`${gutter} py-3 sm:py-4 lg:py-6 pb-16 sm:pb-20 lg:pb-24`}>
@@ -52,7 +50,7 @@ export default async function AboutCtaSection() {
                 <div data-reveal style={{ "--d": "0.2s" } as CSSProperties} className="mt-8 flex flex-wrap items-center gap-3">
                   <span className="text-[11px] uppercase tracking-[0.2em] text-sky-100/80">Follow us</span>
                   <ul className="flex flex-wrap gap-2" aria-label="Studwise on social media">
-                    {socialLinksFor(contact).map((sl) => (
+                    {socialLinks.map((sl) => (
                       <li key={sl.label}>
                         <a
                           href={sl.href}
@@ -77,7 +75,7 @@ export default async function AboutCtaSection() {
               >
                 <div>
                   <dt className="text-[11px] uppercase tracking-[0.2em] text-sky-100/80">Call us</dt>
-                  {contact.phones.map((ph) => (
+                  {headerContact.phones.map((ph) => (
                     <dd key={ph} className="mt-1.5">
                       <a href={tel(ph)} className="tabular-nums text-white hover:text-sky-100">
                         {ph}
@@ -88,8 +86,8 @@ export default async function AboutCtaSection() {
                 <div>
                   <dt className="text-[11px] uppercase tracking-[0.2em] text-sky-100/80">Email</dt>
                   <dd className="mt-1.5">
-                    <a href={`mailto:${contact.email}`} className="text-white hover:text-sky-100">
-                      {contact.email}
+                    <a href={`mailto:${headerContact.email}`} className="text-white hover:text-sky-100">
+                      {headerContact.email}
                     </a>
                   </dd>
                 </div>

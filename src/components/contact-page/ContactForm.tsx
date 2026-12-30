@@ -3,8 +3,8 @@
 import { useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import { Icon } from "@/components/shared/PageKit";
-import { useContact } from "@/components/layout/ContactProvider";
-import { whatsappMessage } from "@/data/contact";
+import { contactEmail } from "@/data/contact";
+import { bookAppointmentHref } from "@/data/whyChooseUs";
 import CloudButton from "@/components/ui/CloudButton";
 
 type Field = "firstName" | "lastName" | "email" | "phone" | "message";
@@ -65,11 +65,9 @@ function FieldLabel({ f, n, label, done }: { f: Field; n: number; label: string;
 }
 
 export default function ContactForm() {
-  const contact = useContact();
   const [values, setValues] = useState<Values>(empty);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [errorMessage, setErrorMessage] = useState("");
+  const [sent, setSent] = useState<null | "whatsapp" | "email">(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const onChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -78,13 +76,7 @@ export default function ContactForm() {
     if (errors[name as Field]) setErrors((er) => ({ ...er, [name]: undefined }));
   };
 
-  /** The same message, typed into a WhatsApp chat with the team */
-  const whatsappHref = whatsappMessage(contact, compose(values));
-
-  /** Saves the message for the team (studio → Enquiries) */
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (status === "sending") return;
+  const send = (via: "whatsapp" | "email") => {
     const found = validate(values);
     setErrors(found);
     const first = (Object.keys(found) as Field[])[0];
@@ -92,39 +84,19 @@ export default function ContactForm() {
       formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
-
-    setStatus("sending");
-    setErrorMessage("");
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          form: "contact",
-          name: `${values.firstName.trim()} ${values.lastName.trim()}`,
-          email: values.email.trim(),
-          phone: values.phone.trim(),
-          message: values.message.trim(),
-          page: window.location.pathname,
-          website: String(new FormData(e.currentTarget).get("website") ?? ""),
-        }),
-      });
-      if (res.ok) {
-        setStatus("sent");
-        return;
-      }
-      // The server explains problems the visitor can fix
-      const { error } = (await res.json().catch(() => ({}))) as { error?: string };
-      setErrorMessage(error ?? "");
-      setStatus("error");
-    } catch {
-      setStatus("error");
-    }
+    const text = compose(values);
+    const url =
+      via === "whatsapp"
+        ? `${bookAppointmentHref}?text=${encodeURIComponent(text)}`
+        : `mailto:${contactEmail}?subject=${encodeURIComponent(`Enquiry from ${values.firstName.trim()} ${values.lastName.trim()}`)}&body=${encodeURIComponent(text)}`;
+    if (via === "whatsapp") window.open(url, "_blank", "noopener,noreferrer");
+    else window.location.href = url;
+    setSent(via);
   };
 
-  const reset = () => {
-    setValues(empty);
-    setStatus("idle");
+  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    send("whatsapp");
   };
 
   // Ticks and the progress meter: a field counts once it is filled in validly
@@ -138,7 +110,7 @@ export default function ContactForm() {
       bad ? "ring-rose-300 focus:ring-rose-400" : "ring-slate-200 hover:ring-slate-300 focus:ring-[#009cd9]"
     }`;
 
-  if (status === "sent") {
+  if (sent) {
     return (
       <div className={`${shell} h-full items-center justify-center text-center p-8 sm:p-12`} role="status">
         <span className="relative grid place-items-center w-20 h-20 rounded-full bg-emerald-50">
@@ -147,20 +119,22 @@ export default function ContactForm() {
             <Icon d={CHECK} className="w-6 h-6" />
           </span>
         </span>
-        <h3 className="mt-7 text-[1.9rem] leading-tight tracking-[-0.035em]">Thank you, {values.firstName.trim()}. We&apos;ve got your message.</h3>
+        <h3 className="mt-7 text-[1.9rem] leading-tight tracking-[-0.035em]">Your message is ready, {values.firstName.trim()}.</h3>
         <p className="mt-3 max-w-md body-text text-slate-500">
-          A Studwise advisor will get back to you on WhatsApp, phone or email. In a hurry? Send it on WhatsApp too.
+          {sent === "whatsapp"
+            ? "We've opened WhatsApp with your message filled in. Press send there and a Studwise advisor will reply."
+            : "We've opened your email app with your message filled in. Press send there and a Studwise advisor will reply."}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <CloudButton href={whatsappHref} target="_blank" rel="noopener noreferrer" size="sm" className="mt-0 h-11">
-            Chat on WhatsApp
+          <CloudButton onClick={() => send(sent)} size="sm" className="mt-0 h-11">
+            Open {sent === "whatsapp" ? "WhatsApp" : "email"} again
           </CloudButton>
           <button
             type="button"
-            onClick={reset}
+            onClick={() => setSent(null)}
             className="inline-flex items-center h-11 px-5 rounded-full ring-1 ring-slate-200 text-sm text-slate-700 transition-colors hover:ring-[#009cd9] hover:text-[#0a7fb3]"
           >
-            Send another message
+            Edit message
           </button>
         </div>
       </div>
@@ -192,7 +166,7 @@ export default function ContactForm() {
         Send us a message
       </h2>
       <p className="mt-1.5 sm:mt-2 max-sm:text-[15px] max-sm:leading-snug body-text text-slate-500">
-        Your message goes straight to the Studwise team, and an advisor will get back to you.
+        Your message opens in WhatsApp, ready to send to the Studwise team.
       </p>
 
       <div className="my-5 sm:my-6 h-px bg-slate-200" aria-hidden="true" />
@@ -243,37 +217,15 @@ export default function ContactForm() {
         </div>
       </div>
 
-      {/* Spam trap: hidden from people, but bots fill in every field */}
-      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-
-      {status === "error" && (
-        <p className="mt-5 text-[13px] text-rose-600" role="alert">
-          {errorMessage || "Something went wrong sending your message."} Please try again, or{" "}
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-            send it on WhatsApp
-          </a>
-          .
-        </p>
-      )}
-
       {/* ---------------- Send ---------------- */}
       <button
         type="submit"
-        disabled={status === "sending"}
-        data-loading={status === "sending" || undefined}
-        className="fly-btn group relative isolate overflow-hidden mt-5 sm:mt-7 flex items-center w-full h-13 sm:h-14 rounded-full bg-[#009cd9] pl-6 pr-2 text-base text-white shadow-[0_14px_28px_-16px_rgba(0,120,180,0.85)] transition-colors duration-300 hover:bg-[#0b2a45] disabled:cursor-progress disabled:opacity-90 focus-visible:outline-offset-4"
+        className="fly-btn group relative isolate overflow-hidden mt-5 sm:mt-7 flex items-center w-full h-13 sm:h-14 rounded-full bg-[#009cd9] pl-6 pr-2 text-base text-white shadow-[0_14px_28px_-16px_rgba(0,120,180,0.85)] transition-colors duration-300 hover:bg-[#0b2a45] focus-visible:outline-offset-4"
       >
-        {status === "sending" ? "Sending…" : "Get in touch now"}
+        Get in touch now
         <span className="fly-btn__lane" aria-hidden="true">
           <span className="fly-btn__trail" />
-          <span className="fly-btn__disc">
-            {status === "sending" && (
-              <svg className="w-4 h-4 animate-spin text-[#009cd9]" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-            )}
-          </span>
+          <span className="fly-btn__disc" />
           <span className="fly-btn__icon">
             <Icon d={ARROW} className="w-full h-full" />
           </span>

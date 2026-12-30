@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { Eyebrow } from "@/components/shared/PageKit";
 import { getLenis } from "@/components/layout/SmoothScroll";
 import { lockNav, pinnedProgress, unlockNav } from "@/lib/scroll";
-import { spotlightIntro } from "@/data/studentSpotlight";
+import { spotlightIntro, spotlightStudents } from "@/data/studentSpotlight";
 import type { SpotlightStudent } from "@/data/studentSpotlight";
 
+const total = spotlightStudents.length;
 const pad = (n: number) => String(n).padStart(2, "0");
 const CAP = "M12 14l9-5-9-5-9 5 9 5zm0 0v6m-6.5-9.4V16c0 1.1 2.9 3 6.5 3s6.5-1.9 6.5-3v-5.4";
 const PIN = "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z";
@@ -40,16 +41,15 @@ function Tags({ s }: { s: SpotlightStudent }) {
   );
 }
 
-function Counter({ index, students, className = "" }: { index: number; students: SpotlightStudent[]; className?: string }) {
-  const total = students.length;
+function Counter({ index, className = "" }: { index: number; className?: string }) {
   return (
     <div className={`flex items-center gap-4 ${className}`}>
       <span className="text-sm tabular-nums tracking-[0.12em] text-slate-900" aria-hidden="true">
         {pad(index + 1)} <span className="text-slate-400">/ {pad(total)}</span>
       </span>
       <span className="flex flex-1 max-w-40 gap-1.5" aria-hidden="true">
-        {students.map((s, i) => (
-          <span key={s.id} className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-slate-900/10">
+        {spotlightStudents.map((s, i) => (
+          <span key={s.name} className="relative h-[3px] flex-1 overflow-hidden rounded-full bg-slate-900/10">
             <span
               className={`absolute inset-0 origin-left rounded-full bg-[#009cd9] transition-transform duration-500 ${i <= index ? "scale-x-100" : "scale-x-0"}`}
             />
@@ -60,9 +60,7 @@ function Counter({ index, students, className = "" }: { index: number; students:
   );
 }
 
-/** Students come from the CMS (studio → Student spotlights), in the order set there */
-export default function StudentSpotlight({ students }: { students: SpotlightStudent[] }) {
-  const total = students.length;
+export default function StudentSpotlight() {
   const sectionRef = useRef<HTMLElement>(null);
   const rowRef = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
@@ -110,7 +108,7 @@ export default function StudentSpotlight({ students }: { students: SpotlightStud
       window.removeEventListener("resize", request);
       cancelAnimationFrame(raf);
     };
-  }, [total]);
+  }, []);
 
   // Phones: the swipe position picks the counter
   const onRowScroll = () => {
@@ -139,9 +137,7 @@ export default function StudentSpotlight({ students }: { students: SpotlightStud
     }
   };
 
-  // Nothing published yet: leave the section out rather than show it empty
-  if (!total) return null;
-  const current = students[Math.min(active, total - 1)];
+  const current = spotlightStudents[active];
 
   return (
     <section
@@ -178,7 +174,7 @@ export default function StudentSpotlight({ students }: { students: SpotlightStud
 
                 {/* Desktop: the featured student's details */}
                 <div className="hidden lg:flex flex-1 flex-col justify-end">
-                  <Counter index={active} students={students} />
+                  <Counter index={active} />
                   <div key={active} className="spotlight-details mt-6" aria-live="polite">
                     <p className="text-[2.6rem] xl:text-[3.2rem] leading-none tracking-[-0.04em] text-slate-900">{current.name}</p>
                     <div className="mt-4">
@@ -187,8 +183,8 @@ export default function StudentSpotlight({ students }: { students: SpotlightStud
                     <p className="mt-4 max-w-sm text-[1.05rem] leading-relaxed text-slate-600">{current.caption}</p>
                   </div>
                   <ul className="mt-8 flex items-center gap-2" aria-label="Choose a student">
-                    {students.map((s, i) => (
-                      <li key={s.id}>
+                    {spotlightStudents.map((s, i) => (
+                      <li key={s.name}>
                         <button
                           type="button"
                           onClick={() => goTo(i)}
@@ -209,9 +205,9 @@ export default function StudentSpotlight({ students }: { students: SpotlightStud
               {/* ---------------- Desktop: the featured photograph ---------------- */}
               <div className="hidden lg:block lg:col-span-7 relative">
                 <div className="relative h-full overflow-hidden rounded-2xl bg-[#cfe6f3]">
-                  {students.map((s, i) => (
+                  {spotlightStudents.map((s, i) => (
                     <div
-                      key={s.id}
+                      key={s.name}
                       className="spotlight-photo absolute inset-0"
                       data-on={seen && i <= active}
                       style={{ zIndex: i + 1 }}
@@ -253,8 +249,8 @@ export default function StudentSpotlight({ students }: { students: SpotlightStud
                 className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-5 sm:px-8 scroll-px-5 sm:scroll-px-8 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 aria-label="Students abroad"
               >
-                {students.map((s) => (
-                  <li key={s.id} className="snap-start shrink-0 w-[82%] sm:w-[46%]">
+                {spotlightStudents.map((s) => (
+                  <li key={s.name} className="snap-start shrink-0 w-[82%] sm:w-[46%]">
                     <div className="spotlight-photo relative aspect-[4/5] overflow-hidden rounded-[1.5rem] bg-[#cfe6f3]" data-on={seen}>
                       <Image
                         src={s.photo}
@@ -273,7 +269,7 @@ export default function StudentSpotlight({ students }: { students: SpotlightStud
                   </li>
                 ))}
               </ul>
-              <Counter index={slide} students={students} className="mt-5 px-5 sm:px-8" />
+              <Counter index={slide} className="mt-5 px-5 sm:px-8" />
             </div>
           </div>
         </div>

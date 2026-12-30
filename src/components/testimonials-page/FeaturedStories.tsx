@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { Eyebrow, Icon } from "@/components/shared/PageKit";
 import FlightLane from "@/components/flight/FlightLane";
+import { featuredTestimonials } from "@/data/testimonials";
 import type { Testimonial } from "@/data/testimonials";
 
 function Quote({ t }: { t: Testimonial }) {
@@ -23,7 +24,7 @@ function Quote({ t }: { t: Testimonial }) {
 const PREV = "M15 18l-6-6 6-6";
 const NEXT = "M9 18l6-6-6-6";
 
-export default function FeaturedStories({ stories: featuredTestimonials }: { stories: Testimonial[] }) {
+export default function FeaturedStories() {
   const rowRef = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: false });
   const [expanded, setExpanded] = useState<string | null>(null);
