@@ -7,7 +7,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import CloudButton from "@/components/ui/CloudButton";
 import SocialLinks from "@/components/ui/SocialLinks";
-import { headerContact, mainNavLinks, mobileTabLinks, serviceMenu } from "@/data/navigation";
+import { useContact } from "@/components/layout/ContactProvider";
+import { mainNavLinks, mobileTabLinks, serviceMenu } from "@/data/navigation";
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 const ARROW = "M7 17 17 7m0 0H9m8 0v8";
@@ -50,6 +51,7 @@ export function MenuToggle({ open, onClick }: { open: boolean; onClick: () => vo
 }
 
 export default function MobileMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { phones } = useContact();
   const pathname = usePathname();
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -178,7 +180,7 @@ export default function MobileMenu({ open, onClose }: { open: boolean; onClose: 
           </CloudButton>
           <div className="mt-5 pt-4 border-t border-white/20 flex items-center justify-between gap-3">
             <div className="space-y-1 text-sm">
-              {headerContact.phones.map((ph) => (
+              {phones.map((ph) => (
                 <a key={ph} href={tel(ph)} className="flex items-center gap-2 tabular-nums text-white/90">
                   <Stroke d={PHONE} className="w-3.5 h-3.5" />
                   {ph}

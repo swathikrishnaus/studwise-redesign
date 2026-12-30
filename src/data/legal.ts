@@ -3,8 +3,8 @@
    ==========================================================================
    DRAFT — SAMPLE COPY FOR CLIENT REVIEW. This text has not been approved by
    Studwise or reviewed by a lawyer, and must be confirmed before the site
-   launches. Business details come from studwise.in and this project's data
-   (data/navigation, data/offices, data/contact). Still to confirm:
+   launches. Business details come from studwise.in and the contact details
+   in the CMS (data/contact). Still to confirm:
    - the legal entity name (studwise.in uses both "Studwise International"
      and "Studwise Pvt Ltd") and any registration details
    - fees, payment terms, cancellations and refunds
@@ -15,8 +15,7 @@
    Nothing in this note is shown on the pages.
    ========================================================================== */
 
-import { headerContact } from "@/data/navigation";
-import { offices } from "@/data/offices";
+import type { Contact } from "@/data/contact";
 
 export type LegalBlock = string | { list: string[] } | { contact: true } | { link: { href: string; label: string } };
 export type LegalSection = { id: string; title: string; blocks: LegalBlock[] };
@@ -30,15 +29,14 @@ export type LegalDoc = {
 };
 
 const LAST_UPDATED = "26 October 2026";
-const hq = offices.find((o) => o.kind === "Head office");
 
 /** The verified contact details shown in each document's Contact section */
-export const legalContact = {
+export const legalContactFor = (contact: Contact) => ({
   name: "Studwise International",
-  address: hq?.address ?? "Manjeri, Kerala, India",
-  email: headerContact.email,
-  phone: headerContact.phones[0],
-};
+  address: contact.offices.find((o) => o.kind === "Head office")?.address ?? "Manjeri, Kerala, India",
+  email: contact.email,
+  phone: contact.phone,
+});
 
 const services =
   "career counselling, course and university selection, university applications, scholarship guidance, visa application assistance, IELTS, TOEFL and EPT preparation, accommodation assistance, and pre-departure and post-arrival support";

@@ -1,8 +1,12 @@
 import type { NextConfig } from "next";
-import posts from "./src/data/blog/posts.json";
+import { legacyBlogSlugs } from "./src/data/legacyBlogSlugs";
 import { serviceDetails } from "./src/data/serviceDetails";
 
 const nextConfig: NextConfig = {
+  images: {
+    // Photos uploaded in the CMS (testimonials, blog covers, university logos)
+    remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io", pathname: "/images/**" }],
+  },
   redirects() {
     return [
       // The old WordPress About page lived at /about-us/; keep its links working
@@ -16,7 +20,7 @@ const nextConfig: NextConfig = {
       // Old WordPress service pages
       ...serviceDetails.map((s) => ({ source: s.legacyPath, destination: `/services/${s.slug}`, permanent: true })),
       // Old WordPress articles lived at the site root (/<slug>/)
-      ...posts.map((p) => ({ source: `/${p.slug}`, destination: `/blog/${p.slug}`, permanent: true })),
+      ...legacyBlogSlugs.map((slug) => ({ source: `/${slug}`, destination: `/blog/${slug}`, permanent: true })),
     ];
   },
 };

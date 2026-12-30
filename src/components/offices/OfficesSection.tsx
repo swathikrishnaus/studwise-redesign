@@ -4,12 +4,14 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import CloudButton from "@/components/ui/CloudButton";
-import { directionsUrl, mapEmbedUrl, offices } from "@/data/offices";
+import { useContact } from "@/components/layout/ContactProvider";
+import { directionsUrl, mapEmbedUrl } from "@/data/offices";
 import { clamp, easeOutCubic } from "@/lib/scroll";
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 
 export default function OfficesSection() {
+  const { offices } = useContact();
   const sectionRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const current = offices[active];

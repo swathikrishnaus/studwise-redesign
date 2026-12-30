@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { Icon } from "@/components/shared/PageKit";
-import { formatPostDate } from "@/data/blog";
-import type { Post } from "@/data/blog";
+import { formatPostDate } from "@/data/blogShared";
+import type { PostSummary } from "@/data/blogShared";
 import PostCover from "./PostCover";
 
 const ARROW = "M5 12h14m-6-6 6 6-6 6";
 
 /* "Keep reading": three more articles, same topic first */
-export default function RelatedPosts({ posts }: { posts: Post[] }) {
+export default function RelatedPosts({ posts }: { posts: PostSummary[] }) {
   return (
     <section aria-labelledby="related-heading">
       <div className="flex items-end justify-between gap-6">

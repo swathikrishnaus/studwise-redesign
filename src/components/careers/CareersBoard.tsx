@@ -5,9 +5,9 @@ import type { ChangeEvent, FormEvent } from "react";
 import CloudButton from "@/components/ui/CloudButton";
 import { Icon } from "@/components/shared/PageKit";
 import { getLenis } from "@/components/layout/SmoothScroll";
-import { experienceLevels, openings } from "@/data/careers";
+import { experienceLevels } from "@/data/careers";
 import type { Opening } from "@/data/careers";
-import { headerContact } from "@/data/navigation";
+import { useContact } from "@/components/layout/ContactProvider";
 
 const PLUS = "M12 5v14M5 12h14";
 const PIN = "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Zm0-9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z";
@@ -18,11 +18,10 @@ const FILE = "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5Zm0 
 const ARROW = "M5 12h14m-6-6 6 6-6 6";
 const CHEVRON = "m6 9 6 6 6-6";
 
-/** Where applications are sent: a form service that accepts file uploads
-    (e.g. Formspree, Getform, Web3Forms). Until one is set up, the form
-    drafts an email instead and asks the applicant to attach their resume. */
-const ENDPOINT = process.env.NEXT_PUBLIC_CAREERS_FORM_ENDPOINT;
-const MAX_MB = 5;
+/** Saves the application and resume in the CMS and emails the team
+    (app/api/careers/apply). Its limits must match these. */
+const ENDPOINT = "/api/careers/apply";
+const MAX_MB = 4;
 const ACCEPT = ".pdf,.doc,.docx";
 
 const formatSize = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
@@ -95,12 +94,14 @@ function Role({ job, open, onToggle, onApply }: { job: Opening; open: boolean; o
   );
 }
 
-export default function CareersBoard() {
+export default function CareersBoard({ openings }: { openings: Opening[] }) {
+  const { email } = useContact();
   const [openId, setOpenId] = useState<string | null>(openings[0]?.id ?? null);
   const [applying, setApplying] = useState<Opening | null>(null);
   const [experience, setExperience] = useState("");
   const [current, setCurrent] = useState(true);
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "drafted" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
   const [resume, setResume] = useState<File | null>(null);
   const [fileError, setFileError] = useState("");
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -114,6 +115,7 @@ export default function CareersBoard() {
     setExperience("");
     setCurrent(true);
     setStatus("idle");
+    setErrorMessage("");
     setResume(null);
     setFileError("");
     const dialog = dialogRef.current;
@@ -155,46 +157,29 @@ export default function CareersBoard() {
       return;
     }
     const data = new FormData(e.currentTarget);
-    data.set("role", role);
-    const get = (k: string) => String(data.get(k) ?? "").trim();
+    data.set("opening", applying?.id ?? "");
 
-    if (ENDPOINT) {
-      setStatus("sending");
-      try {
-        const res = await fetch(ENDPOINT, { method: "POST", body: data, headers: { Accept: "application/json" } });
-        setStatus(res.ok ? "sent" : "error");
-      } catch {
-        setStatus("error");
+    setStatus("sending");
+    setErrorMessage("");
+    try {
+      const res = await fetch(ENDPOINT, { method: "POST", body: data, headers: { Accept: "application/json" } });
+      if (res.ok) {
+        setStatus("sent");
+        return;
       }
-      return;
+      // The server explains problems the applicant can fix (e.g. a file type)
+      const { error } = (await res.json().catch(() => ({}))) as { error?: string };
+      setErrorMessage(error ?? "");
+      setStatus("error");
+    } catch {
+      setStatus("error");
     }
-
-    const body = [
-      `Role: ${role}`,
-      `Name: ${get("name")}`,
-      `Email: ${get("email")}`,
-      `Phone: ${get("phone")}`,
-      ...(applying?.askExperience
-        ? [
-            `Study abroad / overseas education experience: ${get("experience")}`,
-            ...(get("consultancy")
-              ? [`${current ? "Currently working at" : "Last worked at"}: ${get("consultancy")}`, `Designation: ${get("designation")}`]
-              : []),
-          ]
-        : []),
-      "",
-      get("note"),
-      "",
-      `(My resume is attached: ${resume.name})`,
-    ].join("\n");
-    window.location.href = `mailto:${headerContact.email}?subject=${encodeURIComponent(`Application: ${role}`)}&body=${encodeURIComponent(body)}`;
-    setStatus("drafted");
   };
 
   const field =
     "w-full h-12 rounded-xl bg-slate-50 px-4 text-[15px] text-slate-900 ring-1 ring-inset ring-slate-200 outline-none transition focus:bg-white focus:ring-2 focus:ring-[#009cd9]";
 
-  const done = status === "sent" || status === "drafted";
+  const done = status === "sent";
 
   return (
     <div>
@@ -245,20 +230,7 @@ export default function CareersBoard() {
 
             {done ? (
               <div className="mt-6" role="status">
-                <p className="body-text text-slate-600">
-                  {status === "sent" ? (
-                    "Thank you, your application has been sent. We'll be in touch."
-                  ) : (
-                    <>
-                      Your email app has opened with your application filled in. Attach your resume ({resume?.name}) and press send. If it
-                      didn&apos;t open, email{" "}
-                      <a href={`mailto:${headerContact.email}`} className="text-[#0a7fb3] underline underline-offset-4">
-                        {headerContact.email}
-                      </a>
-                      .
-                    </>
-                  )}
-                </p>
+                <p className="body-text text-slate-600">Thank you, your application has been sent. We&apos;ll be in touch.</p>
                 <CloudButton onClick={close} className="mt-6">
                   Done
                 </CloudButton>
@@ -393,6 +365,9 @@ export default function CareersBoard() {
                   {fileError && <p className="mt-1.5 text-[13px] text-rose-600">{fileError}</p>}
                 </div>
 
+                {/* Spam trap: hidden from people, but bots fill in every field */}
+                <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
+
                 <label className="block">
                   <span className="mb-1.5 block text-sm text-slate-600">
                     A few lines about you <span className="text-slate-400">(optional)</span>
@@ -400,8 +375,12 @@ export default function CareersBoard() {
                   <textarea name="note" rows={3} className={`${field} h-auto py-3 resize-y`} />
                 </label>
                 {status === "error" && (
-                  <p className="text-[13px] text-rose-600">
-                    Something went wrong sending your application. Please try again, or email {headerContact.email}.
+                  <p className="text-[13px] text-rose-600" role="alert">
+                    {errorMessage || "Something went wrong sending your application."} Please try again, or email{" "}
+                    <a href={`mailto:${email}`} className="underline underline-offset-4">
+                      {email}
+                    </a>
+                    .
                   </p>
                 )}
                 {/* The same send button as the consultation form: on hover a trail draws in and an arrow glides into the end circle */}

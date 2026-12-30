@@ -2,11 +2,12 @@ import Link from "next/link";
 import SoftCloud, { CLOUD_PUFF } from "@/components/hero/SoftCloud";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import { Eyebrow } from "@/components/shared/PageKit";
-import { headerContact } from "@/data/navigation";
+import { getContact } from "@/sanity/content";
 
 const tel = (phone: string) => `tel:${phone.replace(/\s/g, "")}`;
 
-export default function BlogCta() {
+export default async function BlogCta() {
+  const { phones } = await getContact();
   return (
     <section
       aria-labelledby="blog-cta-heading"
@@ -38,12 +39,12 @@ export default function BlogCta() {
       </div>
       <p className="mt-10 pt-6 border-t border-white/20 text-sm text-white/80">
         Or call{" "}
-        {headerContact.phones.map((ph, i) => (
+        {phones.map((ph, i) => (
           <span key={ph}>
             <a href={tel(ph)} className="tabular-nums text-white underline-offset-4 hover:underline">
               {ph}
             </a>
-            {i < headerContact.phones.length - 1 ? " / " : ""}
+            {i < phones.length - 1 ? " / " : ""}
           </span>
         ))}
       </p>

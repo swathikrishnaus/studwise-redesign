@@ -2,16 +2,13 @@ import Image from "next/image";
 import CloudButton from "@/components/ui/CloudButton";
 import { Icon } from "@/components/shared/PageKit";
 import LoopCarousel from "@/components/shared/LoopCarousel";
-import { testimonials, testimonialsIntro } from "@/data/testimonials";
+import { testimonialsIntro } from "@/data/testimonials";
 import type { Testimonial } from "@/data/testimonials";
+import { getTestimonials } from "@/sanity/content";
 
 const CAP = "M12 14l9-5-9-5-9 5 9 5zm0 0v6m-6.5-9.4V16c0 1.1 2.9 3 6.5 3s6.5-1.9 6.5-3v-5.4";
 const QUOTE =
   "M9.6 6C6.5 7.3 4.5 10 4.5 13.4V18h6v-6H7.6c.2-1.9 1.4-3.4 3.2-4.2L9.6 6Zm9 0c-3.1 1.3-5.1 4-5.1 7.4V18h6v-6h-2.9c.2-1.9 1.4-3.4 3.2-4.2L18.6 6Z";
-
-// Reviews that speak about Studwise by name (three on the live page name
-// "Edwise" instead, so they stay on the testimonials page only)
-const reviews = testimonials.filter((t) => /studwise/i.test(t.quote));
 
 function ReviewCard({ t, copy }: { t: Testimonial; copy?: boolean }) {
   return (
@@ -42,7 +39,10 @@ function ReviewCard({ t, copy }: { t: Testimonial; copy?: boolean }) {
   );
 }
 
-export default function HomeTestimonials() {
+export default async function HomeTestimonials() {
+  // Editors choose which reviews scroll here ("Show on the homepage" in the studio)
+  const reviews = (await getTestimonials()).filter((t) => t.showOnHomepage);
+  if (!reviews.length) return null;
   const [first, ...rest] = testimonialsIntro.title.split(" what ");
   return (
     <section aria-labelledby="home-testimonials-heading" className="bg-[#F1F5F9] py-14 sm:py-24 lg:py-32">

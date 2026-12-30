@@ -2,7 +2,7 @@
 
 import { destinationPhrase } from "@/data/consultation";
 import type { FormData } from "@/data/consultation";
-import { bookAppointmentHref } from "@/data/whyChooseUs";
+import { useContact } from "@/components/layout/ContactProvider";
 
 const CHECK = "M5 13l4 4L19 7";
 const WHATSAPP =
@@ -36,6 +36,7 @@ export default function AdvisorSuccess({
   className?: string;
   id?: string;
 }) {
+  const { whatsappHref } = useContact();
   const first = data.name.trim().split(/\s+/)[0];
   const details = [
     { label: "Destination", value: data.destination === "Other" ? "Not decided yet" : (destinationPhrase[data.destination] ?? data.destination).replace(/^the /, "The ") },
@@ -86,7 +87,7 @@ export default function AdvisorSuccess({
 
         <div className="mt-7 grid sm:grid-cols-2 gap-2.5">
           <a
-            href={bookAppointmentHref}
+            href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center justify-center gap-2 h-12 rounded-full bg-[#009cd9] text-sm text-white shadow-[0_14px_28px_-16px_rgba(0,120,180,0.85)] transition-colors hover:bg-[#0b2a45]"

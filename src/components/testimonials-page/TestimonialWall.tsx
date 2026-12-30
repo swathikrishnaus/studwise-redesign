@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Eyebrow } from "@/components/shared/PageKit";
-import { testimonials } from "@/data/testimonials";
 import type { Testimonial } from "@/data/testimonials";
 
 const LONG = 240; // characters before a quote collapses behind "Show more"
@@ -87,7 +86,7 @@ function toColumns(items: Testimonial[], count: number) {
   return cols.map((c) => c.items);
 }
 
-export default function TestimonialWall() {
+export default function TestimonialWall({ testimonials }: { testimonials: Testimonial[] }) {
   const cols = useSyncExternalStore(subscribe, columnCount, () => 3);
   const [count, setCount] = useState(FIRST_BATCH);
   const focusSlug = useRef<string | null>(null);

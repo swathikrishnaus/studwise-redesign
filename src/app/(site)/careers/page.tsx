@@ -3,7 +3,8 @@ import HeroHeader from "@/components/hero/HeroHeader";
 import CloudButton from "@/components/ui/CloudButton";
 import CareersBoard from "@/components/careers/CareersBoard";
 import { Eyebrow, Icon, gutter, toneAt } from "@/components/shared/PageKit";
-import { careerReasons, hiringSteps, openings } from "@/data/careers";
+import { careerReasons, hiringSteps } from "@/data/careers";
+import { getOpenings } from "@/sanity/content";
 
 export const metadata: Metadata = {
   title: "Careers",
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/careers" },
 };
 
-export default function CareersPage() {
+export default async function CareersPage() {
+  const openings = await getOpenings();
   const count = openings.length;
 
   return (
@@ -50,7 +52,7 @@ export default function CareersPage() {
             {count > 0 && <span className="text-sm text-slate-500">{count} open {count === 1 ? "role" : "roles"}</span>}
           </div>
           <div className="mt-6">
-            <CareersBoard />
+            <CareersBoard openings={openings} />
           </div>
         </section>
 

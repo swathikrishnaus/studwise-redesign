@@ -1,12 +1,13 @@
 import Link from "next/link";
 import PostCover from "./PostCover";
 import CloudButton from "@/components/ui/CloudButton";
-import { formatPostDate, postSummaries } from "@/data/blog";
+import { formatPostDate } from "@/data/blogShared";
+import { getPostSummaries } from "@/sanity/content";
 
 /** Homepage: the three newest articles, one per country so the covers
     differ, with a link to the full blog */
-export default function HomeBlog() {
-  const latest = postSummaries.filter((p, i, all) => all.findIndex((q) => q.kicker === p.kicker) === i).slice(0, 3);
+export default async function HomeBlog() {
+  const latest = (await getPostSummaries()).filter((p, i, all) => all.findIndex((q) => q.kicker === p.kicker) === i).slice(0, 3);
   if (!latest.length) return null;
 
   return (

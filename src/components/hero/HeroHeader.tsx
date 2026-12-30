@@ -7,7 +7,8 @@ import { usePathname } from "next/navigation";
 import CloudButton from "@/components/ui/CloudButton";
 import MobileMenu, { MenuToggle } from "@/components/navigation/MobileMenu";
 import { getLenis } from "@/components/layout/SmoothScroll";
-import { headerContact, mainNavLinks, serviceMenu } from "@/data/navigation";
+import { useContact } from "@/components/layout/ContactProvider";
+import { mainNavLinks, serviceMenu } from "@/data/navigation";
 import type { MegaItem } from "@/data/navigation";
 
 type MenuKey = "services";
@@ -76,6 +77,7 @@ const panel =
   "mega-panel absolute inset-x-6 xl:inset-x-7 top-3 rounded-[1.75rem] bg-[#FCFDFE] p-6 xl:p-8 ring-1 ring-slate-900/[0.06] shadow-[0_24px_60px_-34px_rgba(0,60,100,0.3)]";
 
 export default function HeroHeader() {
+  const contact = useContact();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const closeMobileMenu = useCallback(() => setMobileMenuOpen(false), []);
@@ -315,15 +317,15 @@ export default function HeroHeader() {
                       Book Free Advisory
                     </CloudButton>
                     <div className="mt-5 pt-4 border-t border-[#009cd9]/15 space-y-1.5 text-[13.5px] text-slate-700">
-                      {headerContact.phones.map((ph) => (
+                      {contact.phones.map((ph) => (
                         <a key={ph} href={tel(ph)} className="flex items-center gap-2 tabular-nums transition-colors hover:text-[#0a7fb3]">
                           <ItemIcon d={PHONE} className="w-4 h-4 text-[#009cd9]" />
                           {ph}
                         </a>
                       ))}
-                      <a href={`mailto:${headerContact.email}`} className="flex items-center gap-2 transition-colors hover:text-[#0a7fb3]">
+                      <a href={`mailto:${contact.email}`} className="flex items-center gap-2 transition-colors hover:text-[#0a7fb3]">
                         <ItemIcon d={MAIL} className="w-4 h-4 text-[#009cd9]" />
-                        {headerContact.email}
+                        {contact.email}
                       </a>
                     </div>
                   </div>
